@@ -1,0 +1,80 @@
+---
+import { Image } from 'astro:assets';
+import Icon, { type IconName } from './Icon.astro';
+import { findImage, getProfile } from '../lib/content';
+
+const profile = await getProfile();
+const photo = findImage(profile.photo, 'images');
+
+/** Icon for a profile link, from its address. */
+function iconFor(url: string): IconName {
+  const host = url.startsWith('http') ? new URL(url).hostname : '';
+  if (host.endsWith('github.com')) return 'github';
+  if (host.startsWith('scholar.google')) return 'scholar';
+  if (host.endsWith('orcid.org')) return 'orcid';
+  if (host.endsWith('linkedin.com')) return 'linkedin';
+  if (host.endsWith('researchgate.net')) return 'researchgate';
+  return 'link';
+}
+---
+
+<aside class="sidebar" aria-label={`About ${profile.name}`}>
+  <div class="sidebar-card">
+    {
+      photo && (
+        <Image
+          class="portrait"
+          src={photo}
+          alt={profile.photo_alt}
+          width={160}
+          height={160}
+          densities={[1, 2]}
+          fit="cover"
+          position="top"
+          loading="eager"
+        />
+      )
+    }
+    <div class="sidebar-id">
+      <p class="sidebar-name">{profile.name}</p>
+      <p class="sidebar-role">
+        {profile.role}{profile.affiliation && ' at '}{
+          profile.affiliation &&
+            (profile.affiliation_url ? <a href={profile.affiliation_url}>{profile.affiliation}</a> : profile.affiliation)
+        }
+      </p>
+      {profile.email && <a class="sidebar-email" href={`mailto:${profile.email}`}>{profile.email}</a>}
+    </div>
+  </div>
+
+  <ul class="sidebar-links">
+    {
+      profile.location && (
+        <li>
+          <Icon name="pin" />
+          {profile.location}
+        </li>
+      )
+    }
+    {
+      profile.links.map((l) => (
+        <li>
+          <a href={l.url}>
+            <Icon name={iconFor(l.url)} />
+            {l.label}
+          </a>
+        </li>
+      ))
+    }
+    {
+      profile.email && (
+        <li>
+          <a href={`mailto:${profile.email}`}>
+            <Icon name="mail" />
+            Email
+          </a>
+        </li>
+      )
+    }
+  </ul>
+</aside>

@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { getImage } from 'astro:assets';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Sidebar from '../components/Sidebar.astro';
 import { getProfile, findImage, plain } from '../lib/content';
 
 interface Props {
@@ -83,9 +84,12 @@ Astro.csp?.insertScriptHash(`sha384-${createHash('sha384').update(speculationRul
   <body>
     <a class="skip-link" href="#content">Skip to content</a>
     <Header name={profile.name} />
-    <main id="content">
-      <slot />
-    </main>
+    <div class="page">
+      <Sidebar />
+      <main id="content">
+        <slot />
+      </main>
+    </div>
     <Footer name={profile.name} />
     <script is:inline type="speculationrules" set:html={speculationRules} />
   </body>
