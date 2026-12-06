@@ -66,8 +66,8 @@ collections:
     label_singular: publication
     description: >-
       One entry per paper. Selected publications (★) also appear on the home
-      page; the others are marked ☆. Open a paper and click its star to
-      change it. The filter menu lists only the selected or the other ones.
+      page; the others are marked ☆. To change them in one place, open “Home
+      page papers” (the star button in the top bar) and click the stars.
     icon: article
     folder: src/content/publications
     format: yaml

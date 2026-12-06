@@ -33,7 +33,8 @@ public/files/pdf/           CV and PhD thesis
 
 Text fields (bio, news, abstracts) accept Markdown: `**bold**`, `_italic_`,
 `[link](https://…)`. A paper with `selected: true` (a filled star in
-`/admin`) also appears on the home page. `shown` in `news.yaml` sets how many
+`/admin`; the **Home page papers** page, the star in the top bar, toggles them
+with one click each) also appears on the home page. `shown` in `news.yaml` sets how many
 news items the home page lists; the rest are under “Older news”.
 
 ## Admin
