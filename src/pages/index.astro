@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PublicationItem from '../components/PublicationItem.astro';
-import { getNews, getProfile, getPublications, isoDate, markdown, markdownInline, monthYear } from '../lib/content';
+import { getNews, getNewsShown, getProfile, getPublications, isoDate, markdown, markdownInline, monthYear } from '../lib/content';
 
 const profile = await getProfile();
 const news = await getNews();
@@ -11,7 +11,7 @@ const selected = pubs.filter((p) => p.selected);
 // Keep hyphenated words like "End-to-End" on one line in the title.
 const headline = (profile.headline || profile.role).split(/(\S+-\S+)/);
 
-const NEWS_SHOWN = 5;
+const NEWS_SHOWN = getNewsShown();
 const recentNews = news.slice(0, NEWS_SHOWN);
 const olderNews = news.slice(NEWS_SHOWN);
 
@@ -44,17 +44,19 @@ const person = {
     news.length > 0 && (
       <section aria-labelledby="news">
         <h2 class="section-title" id="news">News</h2>
-        <ul class="news">
-          {recentNews.map((item) => (
-            <li>
-              {item.date && <time datetime={isoDate(item.date)}>{monthYear(item.date)}</time>}
-              <p set:html={markdownInline(item.text)} />
-            </li>
-          ))}
-        </ul>
+        {recentNews.length > 0 && (
+          <ul class="news">
+            {recentNews.map((item) => (
+              <li>
+                {item.date && <time datetime={isoDate(item.date)}>{monthYear(item.date)}</time>}
+                <p set:html={markdownInline(item.text)} />
+              </li>
+            ))}
+          </ul>
+        )}
         {olderNews.length > 0 && (
           <details class="more">
-            <summary>Older news ({olderNews.length})</summary>
+            <summary>{recentNews.length > 0 ? `Older news (${olderNews.length})` : `Show news (${olderNews.length})`}</summary>
             <ul class="news">
               {olderNews.map((item) => (
                 <li>

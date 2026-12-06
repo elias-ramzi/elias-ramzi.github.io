@@ -65,7 +65,8 @@ collections:
     label: Publications
     label_singular: publication
     description: >-
-      One entry per paper. “Selected” papers also appear on the home page.
+      One entry per paper. Selected publications (★) also appear on the home
+      page; use the filter menu to list only the selected or the other ones.
     icon: article
     folder: src/content/publications
     format: yaml
@@ -76,16 +77,16 @@ collections:
       # The slug is the anchor on /publications/#slug: pick a short one
       # (e.g. “vatix”) when creating; it is fixed afterwards.
       editable: [create]
-    summary: '{{title}} · {{venue}}'
+    # ★ marks the selected publications in the list
+    summary: "{{selected | ternary('★ ', '')}}{{title}} · {{venue}}"
     sortable_fields:
       fields: [date, title, venue]
       default:
         field: date
         direction: descending
     view_filters:
-      - label: Selected
-        field: selected
-        pattern: true
+      - { label: Selected, field: selected, eq: true }
+      - { label: Other, field: selected, ne: true }
     media_folder: images
     public_folder: images
     preview_path: 'publications/#{{slug}}'
@@ -109,11 +110,13 @@ collections:
         format: YYYY-MM-DD
         hint: Publication date. Sets the order and the year heading on /publications.
       - name: selected
-        label: Selected
-        widget: boolean
+        label: Category
+        widget: select
+        options:
+          - { label: 'Selected publication (shown on the home page)', value: true }
+          - { label: 'Other publication (publications page only)', value: false }
         default: false
-        required: false
-        hint: Show on the home page.
+        hint: Every publication is listed on /publications; selected ones also appear on the home page.
       - { name: paper, label: Paper link, widget: string, required: false, hint: 'e.g. https://arxiv.org/abs/…' }
       - { name: code, label: Code link, widget: string, required: false }
       - { name: project, label: Project page link, widget: string, required: false }
@@ -202,11 +205,19 @@ singletons:
     format: yaml
     preview_path: /
     fields:
+      - name: shown
+        label: Number shown on the home page
+        widget: number
+        value_type: int
+        min: 0
+        step: 1
+        default: 5
+        hint: The first items of the list below; the others are under “Older news”. 0 hides them all behind it.
       - name: items
         label: News
         label_singular: news item
         widget: list
-        hint: Newest first; drag to reorder. The first five show on the home page, the rest under “Older news”.
+        hint: Newest first; drag to reorder.
         summary: "{{fields.date | date('MMM YYYY')}} {{fields.text | truncate(80)}}"
         fields:
           - name: date

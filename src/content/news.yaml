@@ -1,3 +1,5 @@
+# How many items the home page shows; the rest are under "Older news".
+shown: 5
 # Newest first. Dates are optional; the text is Markdown.
 items:
   - text: >-

@@ -1,6 +1,8 @@
 import type { ImageMetadata } from 'astro';
 import { getCollection, getEntry } from 'astro:content';
+import { z } from 'astro/zod';
 import { marked } from 'marked';
+import { parse } from 'yaml';
 
 /* ── Data ──────────────────────────────────────────────────────────────── */
 
@@ -12,6 +14,16 @@ export async function getProfile() {
 
 export async function getNews() {
   return (await getCollection('news')).sort((a, b) => a.id.localeCompare(b.id)).map((e) => e.data);
+}
+
+const newsFile = import.meta.glob<string>('../content/news.yaml', { query: '?raw', import: 'default', eager: true });
+
+/** Number of news items on the home page (`shown` in news.yaml, default 5). */
+export function getNewsShown(): number {
+  const raw = Object.values(newsFile)[0] ?? '';
+  const result = z.coerce.number().int().min(0).safeParse(parse(raw)?.shown ?? 5);
+  if (!result.success) console.warn('⚠ src/content/news.yaml: "shown" must be a whole number; using 5');
+  return result.success ? result.data : 5;
 }
 
 export type Publication = Awaited<ReturnType<typeof getPublications>>[number];

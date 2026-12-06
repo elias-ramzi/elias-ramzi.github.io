@@ -32,8 +32,9 @@ public/files/pdf/           CV and PhD thesis
 ```
 
 Text fields (bio, news, abstracts) accept Markdown: `**bold**`, `_italic_`,
-`[link](https://…)`. A paper with `selected: true` also appears on the home
-page.
+`[link](https://…)`. A paper with `selected: true` (“Selected publication” in
+`/admin`) also appears on the home page. `shown` in `news.yaml` sets how many
+news items the home page lists; the rest are under “Older news”.
 
 ## Admin
 
