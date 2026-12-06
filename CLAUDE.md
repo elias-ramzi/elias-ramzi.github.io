@@ -34,7 +34,7 @@ All content is in `src/content/`, validated by the schemas in `src/content.confi
 ## Code layout
 
 - `src/layouts/Base.astro` — `<head>` (meta, Open Graph, font preload), header bar, the two-column page (sidebar + main), footer, speculation rules.
-- `src/components/` — `Header` (monogram + nav), `Sidebar` (photo, name, email, location and profile links, on every page), `Icon` (inline SVG icons: Simple Icons brands, Lucide glyphs, a hand-drawn LinkedIn), `Footer`, `PublicationItem`.
+- `src/components/` — `Header` (logo + nav), `Logo` (the site's mark, inline SVG in `currentColor`; `public/favicon.svg` is the same drawing with fixed colours, keep them in sync), `Sidebar` (photo, name, email, location and profile links, on every page), `Icon` (inline SVG icons: Simple Icons brands, Lucide glyphs, a hand-drawn LinkedIn), `Footer`, `PublicationItem`.
 - `src/pages/` — `index` (headline, About me, news, selected papers), `publications` (by year), `cv`, `404`.
 - `src/styles/global.css` — the only stylesheet: cascade layers, design tokens with `light-dark()` (and a `prefers-color-scheme` fallback), container queries, cross-document view transitions. The sidebar sits beside the content from 60rem and switches to a compact layout through a container query when it spans the page.
 - `public/admin/` — Sveltia CMS, pinned version + SRI hash in `index.html`, its own CSP there; `star-field.js` registers the `star` field type and `home-papers-page.js` the "Home page papers" page (stars to click, each click committed through the GitHub API with the token Sveltia keeps in `localStorage['sveltia-cms.user']`; check that key when upgrading Sveltia). Both load after the CMS script, before it starts.

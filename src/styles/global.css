@@ -256,15 +256,14 @@
 
   /* Header */
   .brand {
-    display: inline-block;
-    padding-block: var(--space-xs);
+    display: inline-flex;
     color: var(--accent);
-    font-size: 1.625rem;
-    font-weight: 600;
-    font-style: italic;
-    line-height: 1;
-    letter-spacing: -0.04em;
-    text-decoration: none;
+
+    & .logo {
+      block-size: 2.75rem;
+      inline-size: auto;
+      aspect-ratio: 1;
+    }
   }
 
   .site-nav ul {
