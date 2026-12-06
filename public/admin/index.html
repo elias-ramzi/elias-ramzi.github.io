@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <!--
+      Sources Sveltia CMS needs with the GitHub backend and access-token
+      sign-in: its code and lazy-loaded chunks (unpkg), its UI fonts
+      (jsdelivr), the GitHub API and avatars.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' blob: data: https://*.githubusercontent.com; media-src blob:; frame-src blob:; worker-src blob:; connect-src 'self' blob: data: https://unpkg.com https://api.github.com https://www.githubstatus.com; manifest-src blob:; object-src 'none'; base-uri 'none'"
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Admin · Elias Ramzi</title>
+  </head>
+  <body>
+    <!--
+      Pinned version, checked with Subresource Integrity. To upgrade, change
+      the version here and in the first line of config.yml, then recompute:
+        curl -sL <script URL> | openssl dgst -sha384 -binary | openssl base64 -A
+    -->
+    <script
+      src="https://unpkg.com/@sveltia/cms@5.6.2/dist/sveltia-cms.js"
+      integrity="sha384-1l02VMfApX6ciwkkgr1PJOPfImhnPSnSopJTnlcoOcTVnDYZlLHcR3jatZ3uHlQG"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+  </body>
+</html>

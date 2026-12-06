@@ -4,71 +4,53 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Personal academic website for Elias Ramzi (AI Research Scientist), served at https://elias-ramzi.github.io via GitHub Pages. It is a Jekyll site built on the [Academic Pages](https://academicpages.github.io/) fork of the Minimal Mistakes theme. Pushing to `main` triggers the GitHub Pages build automatically — there is no separate deploy step.
+Personal academic website for Elias Ramzi (AI Research Scientist), served at https://elias-ramzi.github.io. A static [Astro](https://astro.build) site, built and published to GitHub Pages by `.github/workflows/deploy.yml` on every push to `main` (the repo's Pages source must be "GitHub Actions"). Content is YAML, edited by hand or from `/admin` ([Sveltia CMS](https://sveltiacms.app)), whose saves are commits on `main`: **`git pull` before working locally**.
 
 ## Commands
 
 ```bash
-# Install Ruby dependencies (delete Gemfile.lock first if it errors)
-bundle install
-
-# Serve locally at localhost:4000 with live reload (uses hawkins/liveserve)
-bundle exec jekyll liveserve
-
-# Plain serve / build
-bundle exec jekyll serve
-bundle exec jekyll build
-
-# Rebuild minified JS after editing files in assets/js/ (requires npm install)
-npm run build:js
+npm install
+npm run dev       # http://localhost:4321
+npm run build     # -> dist/
+npm run preview   # serve dist/; the only way to see the CSP in action
+npm run check     # astro check: types + content schemas (CI runs it too)
 ```
 
-There is no test suite or linter. Verification = build succeeds and the page renders correctly in the local server.
+There is no test suite. Verification = `check` and `build` pass, and the pages render correctly (`preview` for anything touching scripts or the CSP).
 
 ## Content model
 
-The site is content-driven through Jekyll **collections**, each a top-level `_<collection>/` directory of Markdown files. Collections and their permalinks/defaults are declared in `_config.yml` (`collections:` and `defaults:` blocks):
+All content is in `src/content/`, validated by the schemas in `src/content.config.ts`:
 
-- `_publications/` — papers. Filenames are date-prefixed (`YYYY-MM-DD-slug.md`).
-- `_talks/`, `_teaching/`, `_portfolio/` — same pattern; `_talks` uses the `talk` layout, others use `single`.
-- `_posts/` — blog posts. `_pages/` — standalone pages (about, cv, phd, 404, archive pages).
+- `profile.yaml` — name, role, bio (Markdown), links, photo, CV/thesis PDF paths.
+- `news.yaml` — `items:` list, newest first; optional `date`, Markdown `text`. The first five show on the home page.
+- `publications/<id>.yaml` — one paper per file. `<id>` is the anchor `/publications/#<id>`; don't rename existing ones (old URLs redirect to them, see `redirects` in `astro.config.mjs`). `selected: true` puts a paper on the home page. Authors are a plain comma-separated string; the owner's name is bolded automatically.
+- Images: `src/content/images/` (profile) and `src/content/publications/images/` (figures). Image fields store a path, but only the file name is used (`findImage` in `src/lib/content.ts`), so any form the CMS writes works. Astro optimizes them at build.
+- PDFs: `public/files/pdf/` (served at `/files/pdf/…`).
 
-To add a publication/talk, create a new Markdown file in the matching collection directory with the required front matter (`title`, `collection`, `permalink`, `excerpt`, `date`, `venue`, `paperurl`, `citation`). Copy an existing file in that directory as a template — `excerpt` carries the abstract and an inline `<img>` thumbnail. PDFs and other assets go in `files/`; images go in `images/`.
+`public/admin/config.yml` mirrors these schemas for the CMS: **when adding or renaming a field, change both files.** Validate the CMS config against `https://unpkg.com/@sveltia/cms@<version>/schema/sveltia-cms.json`.
 
-Collection defaults (layout, `author_profile`, `share`, `comments`) are set centrally in `_config.yml`, not per-file — don't repeat them in front matter unless overriding.
+## Code layout
 
-## Key configuration & layout
+- `src/layouts/Base.astro` — `<head>` (meta, Open Graph, font preload), header/footer, speculation rules.
+- `src/components/` — `Header`, `Footer`, `PublicationItem`.
+- `src/pages/` — `index` (bio, news, selected papers), `publications` (by year), `cv`, `404`.
+- `src/styles/global.css` — the only stylesheet: cascade layers, design tokens with `light-dark()` (and a `prefers-color-scheme` fallback), container queries, cross-document view transitions.
+- `public/admin/` — Sveltia CMS, pinned version + SRI hash in `index.html`, its own CSP there.
 
-- `_config.yml` — global site config: title, author block, social links, collections, defaults, plugins, `markdown: kramdown` / `highlighter: rouge`. Most site-wide changes happen here. `_config.dev.yml` overrides for local dev.
-- `_data/navigation.yml` — top nav menu. `_data/authors.yml`, `_data/ui-text.yml` — author info and UI strings.
-- `_layouts/` — page templates (`single`, `talk`, `archive`, `splash`, `default`). `_includes/` — partials composed by layouts. `_sass/` — styles compiled into `assets/css`.
-- `_site/` — generated build output; never edit by hand (gitignored output, regenerated on build).
+## Web platform conventions
 
-## Generating publication/talk markdown (optional)
+The site follows [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance) (Chrome/Edge/Firefox/MDN). Before writing or changing HTML, CSS or client-side JS, search and retrieve the relevant guide (`npx -y modern-web-guidance@latest search "<query>"`, then `retrieve "<id>"`). In particular:
 
-`markdown_generator/` contains Python scripts and Jupyter notebooks that bulk-generate collection Markdown files from TSV (`publications.tsv`, `talks.tsv`) or BibTeX:
-
-```bash
-cd markdown_generator
-python publications.py   # reads publications.tsv -> writes ../_publications/*.md
-python talks.py          # reads talks.tsv -> writes ../_talks/*.md
-```
-
-`talkmap.py` / `talkmap.ipynb` build the geographic talk map from talk locations.
+- **Browser support:** Baseline Widely available features freely; newer ones only as progressive enhancement or with the fallback the guide gives (e.g. `light-dark()` has a media-query fallback; view transitions and speculation rules simply do nothing where unsupported).
+- No JavaScript is shipped to visitors; keep it that way unless a feature truly needs it. Native `<details>` for disclosures.
+- **CSP:** Astro writes a `<meta>` Content Security Policy with the hash of each inline script/style (`security.csp` in `astro.config.mjs`). GitHub Pages can't send headers, so `frame-ancestors` and other header-only protections are unavailable. Register the hash of any new inline script (`Astro.csp.insertScriptHash`).
+- Accessibility: one `<h1>` per page, sequential headings, landmarks, visible `:focus-visible` outlines, `alt` on every image, text contrast ≥ 4.5:1 in both color schemes.
 
 ## Local development
 
-`.claude/docs/local-dev.md` — how to serve the site locally (the repo Gemfile
-does not resolve on either machine's Ruby; the workaround differs between macOS
-and Linux) and how to compile the CV through the web-latex-mcp server. Read it
-before trying either.
+`.claude/docs/local-dev.md` — serving the site, testing `/admin` locally, and compiling the CV through the web-latex-mcp server. Read it before compiling the CV.
 
 ## Context files
 
-- `.claude/context/resume_elias_ramzi.tex` — LaTeX source of the CV. Reference
-  material only: it is not part of the site build (Jekyll skips dot-directories).
-  The published PDF is `files/pdf/resume_elias_ramzi.pdf`, embedded by
-  `_pages/cv.md`. It is compiled through the web-latex-mcp MCP server (project
-  id `resume`). On server 0.5.0+ it is a local project compiled in place; on
-  older servers it builds from a clone of the *committed* state (commit, then
-  `project_sync`). See `local-dev.md`.
+- `.claude/context/resume_elias_ramzi.tex` — LaTeX source of the CV. Reference material only: not part of the site build (Astro only reads `src/` and `public/`). The published PDF is `public/files/pdf/resume_elias_ramzi.pdf`, linked from `/cv/`. It is compiled through the web-latex-mcp MCP server (project id `resume`). On server 0.5.0+ it is a local project compiled in place; on older servers it builds from a clone of the *committed* state (commit, then `project_sync`). See `local-dev.md`.

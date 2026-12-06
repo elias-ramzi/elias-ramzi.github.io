@@ -1,84 +1,49 @@
 # Local development
 
 Notes for future coding agents (and humans) working in this repo. Two
-workflows: serving the Jekyll site, and compiling the CV. The repo is used on
+workflows: serving the Astro site, and compiling the CV. The repo is used on
 two machines whose toolchains differ, so each section says which one it is
 about:
 
 |  | macOS (`/Users/elias/...`) | Linux (`/home/eramzi/...`) |
 | --- | --- | --- |
-| Ruby | system 2.6 + system Jekyll 3.9.3 | 2.7.0 + pinned Gemfile |
+| Node | 26 (CI uses 24, from `.nvmrc`) | not noted yet |
 | TeX | TeX Live 2023, moderncv 2.3.1 | TeX Live 2019 |
 | web-latex-mcp | 0.7.1, `resume` is a local project | 0.4.0 when last noted |
 
 ## 1. Serving the website locally
 
-`Gemfile` uses the `github-pages` gem, whose `nokogiri` requires
-**Ruby >= 3.0**, so neither machine can `bundle install` the repo's own Gemfile.
-Do not "fix" this by editing `Gemfile` — GitHub Pages builds from it and it is
-correct for the real build. Both workarounds below build against plain Jekyll
-3.9: an approximation of the GitHub Pages stack, good for checking content and
-layout, while the authoritative build happens on push. Installing Ruby 3.x
-(rbenv/rvm) would remove the need for either.
-
-### macOS: system Jekyll, bundler bypassed
-
-Jekyll 3.9.3 and the plugins `_config.yml` lists are installed as system gems.
-Plain `jekyll` finds the repo's Gemfile and crashes in bundler; setting
-`JEKYLL_NO_BUNDLER_REQUIRE=true` makes it skip the Gemfile and use the system
-gems:
+Astro 7 needs Node >= 22.23. Then:
 
 ```bash
-JEKYLL_NO_BUNDLER_REQUIRE=true jekyll build \
-  --config _config.yml,_config.dev.yml -d /path/to/scratchpad/site
-JEKYLL_NO_BUNDLER_REQUIRE=true jekyll serve \
-  --config _config.yml,_config.dev.yml -d /path/to/scratchpad/site \
-  --host 127.0.0.1 --port 4000 --watch
+npm install
+npm run dev       # http://localhost:4321, reloads on save
+npm run build     # dist/, what GitHub Pages serves
+npm run preview   # serves dist/ (use it to check the CSP: dev mode skips it)
+npm run check     # type and content-schema check, also run in CI
 ```
 
-### Linux: a separate pinned Gemfile
+`.claude/launch.json` has both servers (`site` = dev on 4321, `site-built` =
+preview on 4322) for the desktop app's browser pane.
 
-A Gemfile kept outside the repo (a scratchpad dir is ideal):
+The Content Security Policy is only written into the built pages: check CSP
+issues with `build` + `preview`, never with `dev`. A new inline `<script>` must
+have its hash registered (`Astro.csp.insertScriptHash`, see
+`src/layouts/Base.astro`) or the browser blocks it.
 
-```ruby
-source "https://rubygems.org"
-gem "jekyll", "~> 3.9.5"
-gem "jekyll-feed"
-gem "jekyll-sitemap"
-gem "jekyll-paginate"
-gem "jekyll-gist"
-gem "jekyll-redirect-from"
-gem "kramdown-parser-gfm"
-gem "webrick"
-```
+### Testing /admin locally
 
-Prerequisites, already installed there: `ruby-dev` + `build-essential` (need
-sudo, which an agent does not have — ask the user); bundler **2.4.22**
-specifically (newer requires Ruby >= 3.2),
-`gem install --user-install bundler -v 2.4.22`; `~/.gem/ruby/2.7.0/bin` on
-`PATH`. Then:
-
-```bash
-export PATH="$HOME/.gem/ruby/2.7.0/bin:$PATH"
-export BUNDLE_GEMFILE=/path/to/scratchpad/Gemfile
-bundle install                     # first time only
-bundle exec jekyll serve --config _config.yml,_config.dev.yml \
-  -d /path/to/scratchpad/site --host 127.0.0.1 --port 4000 --watch
-```
-
-### Either machine
-
-`serve` listens at <http://localhost:4000> and rebuilds on save. Hand that URL
-to the user; in VS Code they open it with *Simple Browser: Show*. An agent
-cannot open the Simple Browser tab itself.
-
-To verify without serving, `build` and grep the generated HTML — e.g.
-`site/publications/index.html` should list every entry in `_publications/`.
+With `npm run dev`, open <http://localhost:4321/admin/index.html> in Chrome or
+Edge, choose "Work with Local Repository" and pick the repo folder. Edits go
+straight to the working tree, no commit. The browser pane of the desktop app
+cannot do this (no File System Access API there).
 
 ## 2. Compiling the CV with web-latex-mcp
 
 The CV source is `.claude/context/resume_elias_ramzi.tex`; the published PDF is
-`files/pdf/resume_elias_ramzi.pdf`, embedded by `_pages/cv.md`.
+`public/files/pdf/resume_elias_ramzi.pdf` (served at
+`/files/pdf/resume_elias_ramzi.pdf`), linked from `/cv/` through the `cv` field
+of `src/content/profile.yaml`.
 
 **Check the server version first — the workflow differs.** `server_info()`
 reports it, and `list_projects()` shows whether `resume` is registered and how.
@@ -93,7 +58,7 @@ register_project(project="resume", path="<repo>/.claude/context/resume_elias_ram
 
 Nothing is cloned: `read_file`, `edit_file`, `compile` act on the real
 working-tree file. The loop is edit → `compile(project="resume")` →
-`cp .web_latex_mcp/resume.pdf files/pdf/resume_elias_ramzi.pdf` → commit both
+`cp .web_latex_mcp/resume.pdf public/files/pdf/resume_elias_ramzi.pdf` → commit both
 with plain `git`.
 
 - Every git tool (`status`, `diff`, `commit`, `push`, `discard`,

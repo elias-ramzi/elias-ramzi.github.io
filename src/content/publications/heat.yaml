@@ -1,0 +1,18 @@
+title: Hybrid Energy Based Model in the Feature Space for Out-of-Distribution Detection
+authors: Marc Lafon, Elias Ramzi, Clément Rambour, Nicolas Thome
+venue: ICML 2023
+date: 2023-07-23
+selected: false
+paper: https://arxiv.org/abs/2305.16966
+code: https://github.com/MarcLafon/heatood
+image: images/heat_figure_method.png
+abstract: "Out-of-distribution (OOD) detection is a critical requirement for the deployment of deep
+  neural networks. This paper introduces the HEAT model, a new post-hoc OOD detection method
+  estimating the density of in-distribution (ID) samples using hybrid energy-based models (EBM) in
+  the feature space of a pre-trained backbone. HEAT complements prior density estimators of the ID
+  density, e.g. parametric models like the Gaussian Mixture Model (GMM), to provide an accurate yet
+  robust density estimation. A second contribution is to leverage the EBM framework to provide a
+  unified density estimation and to compose several energy terms. Extensive experiments demonstrate
+  the significance of the two contributions. HEAT sets new state-of-the-art OOD detection results on
+  the CIFAR-10 / CIFAR-100 benchmark as well as on the large-scale Imagenet benchmark. The code is
+  available at: [github.com/MarcLafon/heatood](https://github.com/MarcLafon/heatood)."

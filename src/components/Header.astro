@@ -1,0 +1,29 @@
+---
+interface Props {
+  name: string;
+}
+const { name } = Astro.props;
+
+const nav = [
+  { href: '/publications/', label: 'Publications' },
+  { href: '/cv/', label: 'CV' },
+];
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+---
+
+<header class="site-header">
+  <a class="brand" href="/" aria-current={path === '/' ? 'page' : undefined}>{name}</a>
+  <nav class="site-nav" aria-label="Main">
+    <ul>
+      {
+        nav.map((item) => (
+          <li>
+            <a href={item.href} aria-current={path === item.href ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
