@@ -1,0 +1,59 @@
+---
+import { Image } from 'astro:assets';
+import { authorsHtml, findImage, markdown, type Publication } from '../lib/content';
+
+interface Props {
+  pub: Publication;
+  owner: string;
+  /** Heading level of the title, to keep the page outline sequential. */
+  level?: 'h2' | 'h3';
+}
+
+const { pub, owner, level: Title = 'h3' } = Astro.props;
+const figure = findImage(pub.image, 'publications/images');
+const titleId = `${pub.id}-title`;
+const links = [
+  { label: 'Paper', url: pub.paper },
+  { label: 'Code', url: pub.code },
+  { label: 'Project page', url: pub.project },
+].filter((l) => l.url);
+---
+
+<li class="pub" id={pub.id}>
+  <Title class="pub-title" id={titleId}>
+    {pub.paper ? <a href={pub.paper}>{pub.title}</a> : pub.title}
+  </Title>
+  <p class="pub-authors" set:html={authorsHtml(pub.authors, owner)} />
+  <div class="pub-meta">
+    {pub.venue && <span class="venue">{pub.venue}</span>}
+    {
+      links.map((l) => (
+        <a href={l.url} aria-describedby={titleId}>
+          {l.label}
+        </a>
+      ))
+    }
+    {
+      (pub.abstract || figure) && (
+        <details class="abstract">
+          <summary>Abstract</summary>
+          <div class="abstract-body">
+            {figure && (
+              <figure>
+                <Image
+                  src={figure}
+                  alt={pub.image_alt || `Overview figure of “${pub.title}”`}
+                  widths={[480, 800, 1200]}
+                  sizes={`(min-width: 46rem) 42rem, calc(100vw - 2.5rem)`}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </figure>
+            )}
+            {pub.abstract && <Fragment set:html={markdown(pub.abstract)} />}
+          </div>
+        </details>
+      )
+    }
+  </div>
+</li>

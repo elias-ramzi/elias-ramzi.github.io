@@ -1,0 +1,114 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PublicationItem from '../components/PublicationItem.astro';
+import { findImage, getNews, getProfile, getPublications, isoDate, markdown, markdownInline, monthYear } from '../lib/content';
+
+const profile = await getProfile();
+const news = await getNews();
+const pubs = await getPublications();
+const selected = pubs.filter((p) => p.selected);
+const photo = findImage(profile.photo, 'images');
+
+const NEWS_SHOWN = 5;
+const recentNews = news.slice(0, NEWS_SHOWN);
+const olderNews = news.slice(NEWS_SHOWN);
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  jobTitle: profile.role,
+  url: Astro.site?.href,
+  ...(profile.affiliation && {
+    worksFor: { '@type': 'Organization', name: profile.affiliation, url: profile.affiliation_url || undefined },
+  }),
+  sameAs: profile.links.map((l) => l.url).filter((u) => u.startsWith('http')),
+};
+---
+
+<Base>
+  <script is:inline type="application/ld+json" slot="head" set:html={JSON.stringify(person)} />
+
+  <section class="intro" aria-labelledby="name">
+    <div class="intro-head">
+      {
+        photo && (
+          <Image
+            class="portrait"
+            src={photo}
+            alt={profile.photo_alt}
+            width={240}
+            height={240}
+            densities={[1, 2]}
+            fit="cover"
+            position="top"
+            loading="eager"
+            fetchpriority="high"
+          />
+        )
+      }
+      <div>
+        <h1 id="name">{profile.name}</h1>
+        <p class="role">
+          {profile.role}{profile.affiliation && ' at '}{
+            profile.affiliation &&
+              (profile.affiliation_url ? <a href={profile.affiliation_url}>{profile.affiliation}</a> : profile.affiliation)
+          }{profile.location && ` · ${profile.location}`}
+        </p>
+      </div>
+    </div>
+
+    <div class="bio" set:html={markdown(profile.bio)} />
+
+    <ul class="links" aria-label="Contact and profiles">
+      {profile.email && <li><a href={`mailto:${profile.email}`}>Email</a></li>}
+      {profile.cv && <li><a href="/cv/">CV</a></li>}
+      {profile.links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}
+    </ul>
+  </section>
+
+  {
+    news.length > 0 && (
+      <section aria-labelledby="news">
+        <h2 class="section-title" id="news">News</h2>
+        <ul class="news">
+          {recentNews.map((item) => (
+            <li>
+              {item.date && <time datetime={isoDate(item.date)}>{monthYear(item.date)}</time>}
+              <p set:html={markdownInline(item.text)} />
+            </li>
+          ))}
+        </ul>
+        {olderNews.length > 0 && (
+          <details class="more">
+            <summary>Older news ({olderNews.length})</summary>
+            <ul class="news">
+              {olderNews.map((item) => (
+                <li>
+                  {item.date && <time datetime={isoDate(item.date)}>{monthYear(item.date)}</time>}
+                  <p set:html={markdownInline(item.text)} />
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </section>
+    )
+  }
+
+  {
+    selected.length > 0 && (
+      <section aria-labelledby="selected">
+        <h2 class="section-title" id="selected">
+          Selected publications <a href="/publications/">All {pubs.length} →</a>
+        </h2>
+        <ul class="pubs">
+          {selected.map((pub) => (
+            <PublicationItem pub={pub} owner={profile.name} />
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</Base>

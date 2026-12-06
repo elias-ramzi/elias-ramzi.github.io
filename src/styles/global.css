@@ -1,0 +1,576 @@
+/*
+ * Site styles. One stylesheet, organised in cascade layers so that order of
+ * rules never decides specificity battles:
+ *   tokens → base → layout → components → utilities
+ */
+@layer tokens, base, layout, components, utilities;
+
+/* ── Tokens ──────────────────────────────────────────────────────────────── */
+
+@layer tokens {
+  :root {
+    /* Raw palette: warm paper and ink, one blue accent. */
+    --paper-light: oklch(98.7% 0.006 85);
+    --paper-dark: oklch(18.5% 0.008 260);
+    --ink-light: oklch(22% 0.012 260);
+    --ink-dark: oklch(92% 0.008 85);
+    --muted-light: oklch(46% 0.012 260);
+    --muted-dark: oklch(73% 0.01 85);
+    --rule-light: oklch(88% 0.01 85);
+    --rule-dark: oklch(33% 0.01 260);
+    --accent-light: oklch(46% 0.13 255);
+    --accent-dark: oklch(80% 0.09 240);
+    --selection-light: oklch(90% 0.05 245);
+    --selection-dark: oklch(38% 0.08 250);
+
+    /* Semantic colours: light by default, dark when the system prefers it… */
+    --paper: var(--paper-light);
+    --ink: var(--ink-light);
+    --muted: var(--muted-light);
+    --rule: var(--rule-light);
+    --accent: var(--accent-light);
+    --selection: var(--selection-light);
+
+    @media (prefers-color-scheme: dark) {
+      --paper: var(--paper-dark);
+      --ink: var(--ink-dark);
+      --muted: var(--muted-dark);
+      --rule: var(--rule-dark);
+      --accent: var(--accent-dark);
+      --selection: var(--selection-dark);
+    }
+
+    /* …and following color-scheme wherever light-dark() is supported. */
+    @supports (color: light-dark(white, black)) {
+      --paper: light-dark(var(--paper-light), var(--paper-dark));
+      --ink: light-dark(var(--ink-light), var(--ink-dark));
+      --muted: light-dark(var(--muted-light), var(--muted-dark));
+      --rule: light-dark(var(--rule-light), var(--rule-dark));
+      --accent: light-dark(var(--accent-light), var(--accent-dark));
+      --selection: light-dark(var(--selection-light), var(--selection-dark));
+    }
+
+    color-scheme: light dark;
+
+    /* Type */
+    --font-text: 'Newsreader Variable', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+    --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --text-sm: 0.875rem;
+    --text-base: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+    --text-lg: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+    --text-xl: clamp(2.25rem, 1.6rem + 2.8vw, 3.5rem);
+
+    /* Space and measure */
+    --space-xs: 0.375rem;
+    --space-s: 0.75rem;
+    --space-m: 1.25rem;
+    --space-l: 2rem;
+    --space-xl: clamp(3rem, 2rem + 4vw, 5rem);
+    --measure: 42rem;
+    --gutter: clamp(1.25rem, 4vw, 2.5rem);
+    --radius: 0.375rem;
+  }
+
+  @media (forced-colors: active) {
+    :root {
+      --paper: Canvas;
+      --ink: CanvasText;
+      --muted: CanvasText;
+      --rule: CanvasText;
+      --accent: LinkText;
+    }
+  }
+}
+
+/* ── Base ────────────────────────────────────────────────────────────────── */
+
+@layer base {
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    accent-color: var(--accent);
+    font-family: var(--font-text);
+    font-size: 100%;
+    font-size-adjust: from-font;
+    line-height: 1.6;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    margin: 0;
+    font-size: var(--text-base);
+    min-block-size: 100dvb;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 500;
+    line-height: 1.2;
+    text-wrap: balance;
+    margin-block: 0;
+  }
+
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+
+  p {
+    margin-block: 0 var(--space-s);
+  }
+
+  a {
+    color: var(--accent);
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.18em;
+    text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+    transition: text-decoration-color 0.15s ease;
+
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  :where(a, button, summary):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  img {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  ::selection {
+    background: var(--selection);
+  }
+
+  :target {
+    scroll-margin-block-start: var(--space-l);
+  }
+}
+
+/* ── Layout ──────────────────────────────────────────────────────────────── */
+
+@layer layout {
+  .site-header,
+  main,
+  .site-footer {
+    inline-size: min(100% - 2 * var(--gutter), var(--measure));
+    margin-inline: auto;
+  }
+
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-m);
+    padding-block: var(--space-l) 0;
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+    view-transition-name: site-header;
+  }
+
+  main {
+    padding-block: var(--space-xl);
+  }
+
+  .site-footer {
+    padding-block: var(--space-l);
+    border-block-start: 1px solid var(--rule);
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+    color: var(--muted);
+
+    p {
+      margin: 0;
+    }
+  }
+
+  section + section {
+    margin-block-start: var(--space-xl);
+  }
+}
+
+/* ── Components ──────────────────────────────────────────────────────────── */
+
+@layer components {
+  /* Skip link: visible only while focused. */
+  .skip-link {
+    position: absolute;
+    inset-block-start: var(--space-s);
+    inset-inline-start: var(--space-s);
+    padding: var(--space-xs) var(--space-s);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+
+    &:not(:focus-visible) {
+      clip-path: inset(50%);
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+  }
+
+  /* Header */
+  .brand {
+    color: var(--ink);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+  }
+
+  .site-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-nav a {
+    display: inline-block;
+    padding-block: var(--space-xs);
+    color: var(--muted);
+    text-decoration: none;
+
+    &:hover,
+    &[aria-current='page'] {
+      color: var(--ink);
+    }
+
+    &[aria-current='page'] {
+      text-decoration: underline;
+      text-decoration-color: var(--rule);
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.5em;
+    }
+  }
+
+  /* Page title */
+  .page-title {
+    font-size: var(--text-xl);
+    letter-spacing: -0.015em;
+    margin-block-end: var(--space-l);
+  }
+
+  /* Section heading: small caps-like label with a rule. */
+  .section-title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-m);
+    padding-block-end: var(--space-xs);
+    margin-block-end: var(--space-m);
+    border-block-end: 1px solid var(--rule);
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+
+    a {
+      font-weight: 400;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+  }
+
+  /* Intro on the home page */
+  .intro {
+    container-type: inline-size;
+  }
+
+  .intro-head {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-m);
+    align-items: center;
+    margin-block-end: var(--space-l);
+
+    @container (inline-size > 30rem) {
+      grid-template-columns: auto 1fr;
+      gap: var(--space-l);
+    }
+  }
+
+  .portrait {
+    inline-size: 7.5rem;
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: 50% 30%;
+    border-radius: 50%;
+    background: var(--rule);
+  }
+
+  .intro h1 {
+    font-size: var(--text-xl);
+    letter-spacing: -0.015em;
+  }
+
+  .role {
+    margin: var(--space-xs) 0 0;
+    font-size: var(--text-lg);
+    color: var(--muted);
+  }
+
+  .bio p {
+    margin-block-end: var(--space-m);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-m);
+    margin: var(--space-l) 0 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+
+    a {
+      display: inline-block;
+      padding-block: var(--space-xs);
+    }
+  }
+
+  /* News */
+  .news {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: grid;
+      grid-template-columns: 5.5rem 1fr;
+      gap: var(--space-m);
+
+      &:not(:last-child) {
+        margin-block-end: var(--space-s);
+      }
+
+      &:not(:has(time)) {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    time {
+      font-family: var(--font-ui);
+      font-size: var(--text-sm);
+      line-height: 1.6rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .more {
+    margin-block-start: var(--space-s);
+
+    > summary {
+      inline-size: fit-content;
+      padding-block: var(--space-xs);
+      font-family: var(--font-ui);
+      font-size: var(--text-sm);
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    &[open] > summary {
+      margin-block-end: var(--space-s);
+    }
+  }
+
+  /* Publications */
+  .pubs {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pub {
+    padding-block: var(--space-m);
+
+    &:not(:last-child) {
+      border-block-end: 1px solid var(--rule);
+    }
+
+    &:first-child {
+      padding-block-start: 0;
+    }
+
+    /* Arriving from a link to /publications/#id: a faint marker in the margin. */
+    &:target .pub-title {
+      text-decoration: underline;
+      text-decoration-color: var(--accent);
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  .pub-title {
+    font-size: var(--text-lg);
+    letter-spacing: -0.005em;
+
+    a {
+      color: var(--ink);
+      text-decoration: none;
+
+      &:hover {
+        color: var(--accent);
+      }
+    }
+  }
+
+  .pub-authors {
+    margin: var(--space-xs) 0 0;
+    color: var(--muted);
+
+    strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+  }
+
+  .pub-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-xs) var(--space-m);
+    margin: var(--space-xs) 0 0;
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+
+    a {
+      display: inline-block;
+      padding-block: 0.125rem;
+    }
+  }
+
+  .venue {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .abstract {
+    > summary {
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    .abstract-body {
+      font-family: var(--font-text);
+      font-size: var(--text-base);
+      color: var(--ink);
+    }
+
+    &[open] {
+      flex-basis: 100%;
+    }
+
+    figure {
+      margin: var(--space-m) 0;
+    }
+
+    img {
+      display: block;
+      border-radius: var(--radius);
+      background: white;
+    }
+
+    p {
+      margin-block: var(--space-s) 0;
+    }
+  }
+
+  .year-title {
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    padding-block-end: var(--space-xs);
+    margin-block: var(--space-xl) var(--space-m);
+    border-block-end: 1px solid var(--rule);
+  }
+
+  /* CV page */
+  .downloads {
+    margin: 0 0 var(--space-l);
+    padding: 0;
+    list-style: none;
+
+    li {
+      margin-block-end: var(--space-xs);
+    }
+
+    small {
+      font-family: var(--font-ui);
+      color: var(--muted);
+    }
+  }
+
+  .pdf-frame {
+    display: block;
+    inline-size: 100%;
+    block-size: min(85dvb, 70rem);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: white;
+  }
+}
+
+/* ── Utilities ───────────────────────────────────────────────────────────── */
+
+@layer utilities {
+  .muted {
+    color: var(--muted);
+  }
+}
+
+/* ── Page transitions (progressive enhancement) ──────────────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.2s;
+  }
+}
+
+/* ── Print ───────────────────────────────────────────────────────────────── */
+
+@media print {
+  .site-nav,
+  .skip-link,
+  .pdf-frame {
+    display: none;
+  }
+
+  a {
+    color: inherit;
+  }
+}

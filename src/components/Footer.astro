@@ -1,0 +1,15 @@
+---
+interface Props {
+  name: string;
+}
+const { name } = Astro.props;
+const built = new Date();
+---
+
+<footer class="site-footer">
+  <p>
+    © {built.getUTCFullYear()} {name} · Updated <time datetime={built.toISOString().slice(0, 10)}>
+      {built.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}
+    </time>
+  </p>
+</footer>

@@ -1,0 +1,212 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms@5.6.2/schema/sveltia-cms.json
+#
+# Admin interface (Sveltia CMS) at https://elias-ramzi.github.io/admin/
+#
+# Every "Save" is a commit on main; the GitHub Actions workflow then rebuilds
+# and redeploys the site in about a minute. See README.md, "Admin".
+
+backend:
+  name: github
+  repo: elias-ramzi/elias-ramzi.github.io
+  branch: main
+  # Sign in with a GitHub fine-grained personal access token. "Sign in with
+  # GitHub" (OAuth) would need an extra auth server, which GitHub Pages
+  # cannot host, so it is turned off.
+  auth_methods: [token]
+  commit_messages:
+    create: 'Admin: add {{collection}} “{{slug}}”'
+    update: 'Admin: update {{collection}} “{{slug}}”'
+    delete: 'Admin: delete {{collection}} “{{slug}}”'
+    uploadMedia: 'Admin: upload {{path}}'
+    deleteMedia: 'Admin: delete {{path}}'
+
+app_title: Elias Ramzi · admin
+site_url: https://elias-ramzi.github.io
+display_url: https://elias-ramzi.github.io
+logo:
+  src: /favicon.svg
+
+# Default asset folder: the PDFs (CV, thesis). Images live next to the
+# content that uses them (see each collection's media_folder).
+media_folder: /public/files/pdf
+public_folder: /files/pdf
+
+media_libraries:
+  default:
+    config:
+      # Uploaded images are resized and converted to WebP in the browser.
+      transformations:
+        raster_image:
+          format: webp
+          quality: 85
+          width: 2000
+          height: 2000
+      slugify_filename: true
+  stock_assets:
+    providers: []
+
+editor:
+  preview: false
+
+slug:
+  encoding: ascii
+  clean_accents: true
+
+output:
+  omit_empty_optional_fields: true
+
+field_defaults:
+  richtext:
+    buttons: [bold, italic, link]
+    editor_components: []
+
+collections:
+  - name: publications
+    label: Publications
+    label_singular: publication
+    description: >-
+      One entry per paper. “Selected” papers also appear on the home page.
+    icon: article
+    folder: src/content/publications
+    format: yaml
+    extension: yaml
+    identifier_field: title
+    slug:
+      template: '{{title}}'
+      # The slug is the anchor on /publications/#slug: pick a short one
+      # (e.g. “vatix”) when creating; it is fixed afterwards.
+      editable: [create]
+    summary: '{{title}} · {{venue}}'
+    sortable_fields:
+      fields: [date, title, venue]
+      default:
+        field: date
+        direction: descending
+    view_filters:
+      - label: Selected
+        field: selected
+        pattern: true
+    media_folder: images
+    public_folder: images
+    preview_path: 'publications/#{{slug}}'
+    create: true
+    delete: true
+    fields:
+      - { name: title, label: Title, widget: string }
+      - name: authors
+        label: Authors
+        widget: string
+        hint: Comma-separated, e.g. “Yuan Yin, Elias Ramzi, Marc Lafon”. Your name is emphasised automatically.
+      - name: venue
+        label: Venue
+        widget: string
+        required: false
+        hint: Short form with the year, e.g. “ECCV 2026”, “CVPR 2026”, “arXiv 2026”.
+      - name: date
+        label: Date
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        hint: Publication date. Sets the order and the year heading on /publications.
+      - name: selected
+        label: Selected
+        widget: boolean
+        default: false
+        required: false
+        hint: Show on the home page.
+      - { name: paper, label: Paper link, widget: string, required: false, hint: 'e.g. https://arxiv.org/abs/…' }
+      - { name: code, label: Code link, widget: string, required: false }
+      - { name: project, label: Project page link, widget: string, required: false }
+      - name: image
+        label: Figure
+        widget: image
+        required: false
+        choose_url: false
+        hint: Optional overview figure, shown with the abstract.
+      - name: image_alt
+        label: Figure description
+        widget: string
+        required: false
+        hint: What the figure shows, for screen readers.
+      - name: abstract
+        label: Abstract
+        widget: text
+        required: false
+        hint: Plain text; Markdown links and URLs work.
+
+singletons:
+  - name: profile
+    label: Profile
+    icon: person
+    file: src/content/profile.yaml
+    format: yaml
+    media_folder: images
+    public_folder: images
+    preview_path: /
+    fields:
+      - { name: name, label: Name, widget: string }
+      - { name: role, label: Role, widget: string, hint: 'e.g. AI Research Scientist' }
+      - { name: affiliation, label: Affiliation, widget: string, required: false }
+      - { name: affiliation_url, label: Affiliation link, widget: string, required: false }
+      - { name: location, label: Location, widget: string, required: false }
+      - name: description
+        label: Short description
+        widget: text
+        hint: One or two sentences, not shown on the page; used by search engines and link previews.
+      - { name: photo, label: Photo, widget: image, required: false, choose_url: false }
+      - { name: photo_alt, label: Photo description, widget: string, required: false }
+      - name: bio
+        label: Bio
+        widget: richtext
+        hint: Leave an empty line between paragraphs.
+      - { name: email, label: Email, widget: string, required: false }
+      - name: links
+        label: Profile links
+        label_singular: link
+        widget: list
+        required: false
+        summary: '{{fields.label}}'
+        fields:
+          - { name: label, label: Label, widget: string, hint: 'e.g. Google Scholar' }
+          - { name: url, label: URL, widget: string }
+      - name: cv
+        label: CV (PDF)
+        widget: file
+        required: false
+        choose_url: false
+        media_folder: /public/files/pdf
+        public_folder: /files/pdf
+        hint: >-
+          Shown on /cv. Uploading a file with the same name as the current one
+          (resume_elias_ramzi.pdf) keeps the address stable.
+      - name: thesis
+        label: PhD thesis (PDF)
+        widget: file
+        required: false
+        choose_url: false
+        media_folder: /public/files/pdf
+        public_folder: /files/pdf
+
+  - name: news
+    label: News
+    icon: campaign
+    file: src/content/news.yaml
+    format: yaml
+    preview_path: /
+    fields:
+      - name: items
+        label: News
+        label_singular: news item
+        widget: list
+        hint: Newest first; drag to reorder. The first five show on the home page, the rest under “Older news”.
+        summary: "{{fields.date | date('MMM YYYY')}} {{fields.text | truncate(80)}}"
+        fields:
+          - name: date
+            label: Date
+            widget: datetime
+            type: date
+            format: YYYY-MM-DD
+            required: false
+          - name: text
+            label: Text
+            widget: richtext

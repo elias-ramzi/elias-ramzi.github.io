@@ -1,0 +1,26 @@
+name: Elias Ramzi
+role: AI Research Scientist
+affiliation: valeo.ai
+affiliation_url: https://valeoai.github.io/
+location: Paris, France
+description: >-
+  Elias Ramzi is an AI research scientist at valeo.ai, working on end-to-end
+  autonomous driving, world models and vision-language models.
+photo: images/profile.jpg
+photo_alt: Portrait of Elias Ramzi
+bio: |-
+  I am a Research Scientist at [valeo.ai](https://valeoai.github.io/), working on deep learning for autonomous driving. My main focus is end-to-end driving: learning to plan directly from sensor data. Around it I work on world models that predict how a scene will unfold, on self-play in simulation, and on vision-language models for reasoning and explainability. Recent projects include [Pictura](https://valeoai.github.io/Pictura/), a simulator for training driving policies by self-play in the perspective view, and [VaViM & VaVAM](https://arxiv.org/abs/2502.15672), a video world model and its action model. I also co-supervise two PhD students, one on LLMs/VLMs and one on world models and reinforcement learning.
+
+  Before joining valeo.ai, I earned a PhD in computer vision at Cnam, supervised by Nicolas Thome (Sorbonne Université), Nicolas Audebert (IGN) and Clément Rambour (Cnam), with Xavier Bitot (Coexya) as industrial advisor. My thesis, awarded the AFRIF Prix de Thèse, focused on ranking-loss optimization and hierarchical learning for image retrieval (ROADMAP, HAPPIER, SupRank).
+email: elias.ramzi@gmail.com
+links:
+  - label: Google Scholar
+    url: https://scholar.google.com/citations?user=mbfTD_UAAAAJ
+  - label: GitHub
+    url: https://github.com/elias-ramzi
+  - label: LinkedIn
+    url: https://www.linkedin.com/in/elias-ramzi-220394132/
+  - label: ORCID
+    url: https://orcid.org/0000-0002-0131-2458
+cv: /files/pdf/resume_elias_ramzi.pdf
+thesis: /files/pdf/manuscrit_these_elias_ramzi_final.pdf

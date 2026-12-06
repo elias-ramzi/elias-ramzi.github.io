@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import PublicationItem from '../components/PublicationItem.astro';
+import { getProfile, getPublications } from '../lib/content';
+
+const profile = await getProfile();
+const pubs = await getPublications();
+
+const byYear = Map.groupBy(pubs, (p) => p.date.getUTCFullYear());
+const scholar = profile.links.find((l) => /scholar\.google/.test(l.url));
+---
+
+<Base title="Publications" description={`Publications of ${profile.name}: ${pubs.length} papers on autonomous driving, world models, vision-language models and image retrieval.`}>
+  <h1 class="page-title">Publications</h1>
+  {
+    scholar && (
+      <p class="muted">
+        Also on <a href={scholar.url}>Google Scholar</a>.
+      </p>
+    )
+  }
+  {
+    [...byYear].map(([year, list]) => (
+      <section aria-labelledby={`y${year}`}>
+        <h2 class="year-title" id={`y${year}`}>{year}</h2>
+        <ul class="pubs">
+          {list.map((pub) => (
+            <PublicationItem pub={pub} owner={profile.name} />
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</Base>

@@ -1,0 +1,28 @@
+---
+import { statSync } from 'node:fs';
+import Base from '../layouts/Base.astro';
+import { getProfile } from '../lib/content';
+
+const profile = await getProfile();
+
+/** "PDF, 53 MB" for a file of the site (public/…); just "PDF" otherwise. */
+function pdfLabel(href: string) {
+  if (!href.startsWith('/')) return 'PDF';
+  try {
+    const mb = statSync(`public${decodeURI(href)}`).size / 1e6;
+    return mb >= 1 ? `PDF, ${Math.round(mb)} MB` : 'PDF';
+  } catch {
+    console.warn(`⚠ file not found: public${href}`);
+    return 'PDF';
+  }
+}
+---
+
+<Base title="CV" description={`Curriculum vitae of ${profile.name}, ${profile.role}.`}>
+  <h1 class="page-title">CV</h1>
+  <ul class="downloads">
+    {profile.cv && <li><a href={profile.cv}>Download my CV</a> <small>{pdfLabel(profile.cv)}</small></li>}
+    {profile.thesis && <li><a href={profile.thesis}>Download my PhD thesis</a> <small>{pdfLabel(profile.thesis)}</small></li>}
+  </ul>
+  {profile.cv && <iframe class="pdf-frame" src={profile.cv} title={`CV of ${profile.name} (PDF)`} loading="lazy" />}
+</Base>

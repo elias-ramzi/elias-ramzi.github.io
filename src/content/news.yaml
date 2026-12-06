@@ -1,0 +1,28 @@
+# Newest first. Dates are optional; the text is Markdown.
+items:
+  - text: >-
+      **Pictura** is accepted at an ECCV 2026 workshop: a GPU-accelerated simulator that renders
+      every agent's egocentric view, and the first large-scale driving self-play policy trained
+      directly from perspective images.
+      [Paper](https://arxiv.org/abs/2607.26005) · [Project page](https://valeoai.github.io/Pictura/) · [Code](https://github.com/valeoai/Pictura/)
+  - text: >-
+      **TOAD** is online: test-time trajectory optimization that improves existing end-to-end
+      planners without retraining. [Paper](https://arxiv.org/abs/2606.07170)
+  - text: >-
+      **Franca**, on scalable visual representation learning, is accepted at CVPR 2026.
+      [Paper](https://arxiv.org/abs/2507.14137)
+  - text: >-
+      **DRIV-EX**, on counterfactual explanations for driving LLMs, is accepted at ACL Findings
+      2026. Congrats Amaia! [Paper](https://arxiv.org/abs/2603.00696)
+  - text: >-
+      My thesis was awarded the Prix de Thèse by [AFRIF](http://afrif.irisa.fr/?page_id=54).
+  - text: >-
+      We released a tech report, with fully open-sourced code and weights, for **VaViM & VaVAM**: a
+      world model made of a next-frame predictor (VaViM) and an action model (VaVAM).
+      [Paper](https://arxiv.org/abs/2502.15672) · [Code](https://github.com/valeoai/VideoActionModel)
+  - text: >-
+      **LLM-wrapper**, which allows black-box fine-tuning of VLMs, is accepted at ICLR 2025.
+      Congrats Amaia! [Paper](https://arxiv.org/abs/2409.11919) · [Code](https://github.com/valeoai/LLM_wrapper)
+  - text: >-
+      **SupRank** is accepted at TPAMI, with the first hierarchical landmark retrieval dataset of
+      its kind. [Paper](https://arxiv.org/abs/2309.08250) · [Code](https://github.com/elias-ramzi/SupRank) · [Dataset](https://github.com/cvdfoundation/google-landmark)
