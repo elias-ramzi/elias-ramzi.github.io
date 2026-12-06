@@ -532,18 +532,22 @@
     }
   }
 
+  /* Venue, links and the Abstract toggle on one line of inline boxes, not a
+     flex row: an open abstract then starts on the next line at full width
+     while its summary stays where it was, under the pointer, to close it. */
   .pub-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-xs) var(--space-m);
     margin: var(--space-xs) 0 0;
     font-family: var(--font-ui);
     font-size: var(--text-sm);
+    line-height: 1.9;
+
+    > :not(:last-child) {
+      margin-inline-end: var(--space-m);
+    }
 
     a {
       display: inline-block;
-      padding-block: 0.125rem;
+      white-space: nowrap;
     }
   }
 
@@ -553,19 +557,50 @@
   }
 
   .abstract {
+    display: inline;
+
     > summary {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.45ch;
+      /* An inline summary has no ::marker: draw the triangle, rotated when open */
+      list-style: none;
       color: var(--accent);
+      white-space: nowrap;
       cursor: pointer;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &::before {
+        content: "";
+        inline-size: 0.6em;
+        block-size: 0.7em;
+        background-color: currentColor;
+        clip-path: polygon(0 0, 100% 50%, 0 100%);
+      }
+
+      &:dir(rtl)::before {
+        scale: -1 1;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        &::before {
+          transition: rotate 0.2s;
+        }
+      }
+    }
+
+    &[open] > summary::before {
+      rotate: 90deg;
     }
 
     .abstract-body {
       font-family: var(--font-text);
       font-size: var(--text-base);
+      line-height: 1.6;
       color: var(--ink);
-    }
-
-    &[open] {
-      flex-basis: 100%;
     }
 
     figure {
