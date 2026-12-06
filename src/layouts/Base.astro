@@ -55,7 +55,10 @@ Astro.csp?.insertScriptHash(`sha384-${createHash('sha384').update(speculationRul
     <meta name="description" content={metaDescription} />
     <link rel="canonical" href={canonical} />
     <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+    <!-- Bitmap icons for Safari and home screens: scripts/build-icons.mjs -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbf9f5" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131518" />
