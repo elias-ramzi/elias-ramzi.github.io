@@ -1,11 +1,13 @@
-# Builds the Astro site and publishes it on GitHub Pages, on every push to
-# main (including the commits made from /admin).
+# Compiles the CV, builds the Astro site and publishes it on GitHub Pages, on
+# every push to main (including the commits made from /admin). Pull requests
+# run the build only, as a check.
 # Requires Settings › Pages › Build and deployment › Source: "GitHub Actions".
 name: Deploy
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -14,18 +16,29 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Pinned: Ubuntu 24.04 ships TeX Live 2023, the version the CV layout
+    # was tuned with (see .claude/docs/local-dev.md).
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
+      - name: Install LaTeX
+        # moderncv is in latex-extra, fontawesome5 in fonts-extra.
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends latexmk \
+            texlive-latex-recommended texlive-latex-extra \
+            texlive-fonts-recommended texlive-fonts-extra
+      - name: Compile the CV
+        run: npm run cv
       - run: npm ci
       - run: npm run check
       - run: npm run build
@@ -34,6 +47,7 @@ jobs:
           path: dist
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:

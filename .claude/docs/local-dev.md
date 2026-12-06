@@ -40,10 +40,15 @@ cannot do this (no File System Access API there).
 
 ## 2. Compiling the CV with web-latex-mcp
 
-The CV source is `.claude/context/resume_elias_ramzi.tex`; the published PDF is
+The CV source is `cv/resume_elias_ramzi.tex`. It is also editable from /admin
+(the "CV" entry), so `git pull` before touching it. The PDF,
 `public/files/pdf/resume_elias_ramzi.pdf` (served at
-`/files/pdf/resume_elias_ramzi.pdf`), linked from `/cv/` through the `cv` field
-of `src/content/profile.yaml`.
+`/files/pdf/resume_elias_ramzi.pdf`, linked from `/cv/` through the `cv` field
+of `src/content/profile.yaml`), is **not committed**: the deploy workflow
+compiles it on every push to main with `npm run cv` (`scripts/build-cv.mjs`:
+latexmk, then a check that it is at most two pages, then a copy to
+`public/files/pdf/`). Run `npm run cv` locally for the same PDF; on macOS it
+takes ~4 s. CI uses Ubuntu 24.04's TeX Live 2023, like the Mac.
 
 **Check the server version first — the workflow differs.** `server_info()`
 reports it, and `list_projects()` shows whether `resume` is registered and how.
@@ -53,13 +58,13 @@ reports it, and `list_projects()` shows whether `resume` is registered and how.
 Registered once, persisted in `.web_latex_mcp/registry.json`:
 
 ```text
-register_project(project="resume", path="<repo>/.claude/context/resume_elias_ramzi.tex")
+register_project(project="resume", path="<repo>/cv/resume_elias_ramzi.tex")
 ```
 
 Nothing is cloned: `read_file`, `edit_file`, `compile` act on the real
-working-tree file. The loop is edit → `compile(project="resume")` →
-`cp .web_latex_mcp/resume.pdf public/files/pdf/resume_elias_ramzi.pdf` → commit both
-with plain `git`.
+working-tree file. The loop is edit → `compile(project="resume")` → check
+with `render_pages` → commit the `.tex` with plain `git` (CI compiles and
+publishes the PDF; `npm run cv` refreshes the local copy).
 
 - Every git tool (`status`, `diff`, `commit`, `push`, `discard`,
   `project_sync`, `reset_to_remote`, `read_file` with a `ref`) **refuses** a
@@ -74,7 +79,7 @@ with plain `git`.
 ### 0.4.0 (Linux, as last noted): the clone-based workflow
 
 Registered with the repo itself as the git remote (`gitUrl=<repo>`,
-`rootFile=".claude/context/resume_elias_ramzi.tex"`), the server compiles a
+`rootFile="cv/resume_elias_ramzi.tex"`), the server compiles a
 **clone** in `.web_latex_mcp/resume` and only ever sees **committed** state:
 edit → `git commit` → `project_sync(project="resume", mode="pull")` → compile.
 Skipping the commit or the sync silently compiles the previous version. Never

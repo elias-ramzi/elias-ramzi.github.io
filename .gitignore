@@ -7,3 +7,7 @@ node_modules/
 .DS_Store
 .web_latex_mcp/
 tmp/
+
+# the CV PDF is compiled from cv/ (npm run cv, and in CI)
+cv/build/
+public/files/pdf/resume_elias_ramzi.pdf

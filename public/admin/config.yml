@@ -187,9 +187,10 @@ singletons:
         choose_url: false
         media_folder: /public/files/pdf
         public_folder: /files/pdf
-        hint: >-
-          Shown on /cv. Uploading a file with the same name as the current one
-          (resume_elias_ramzi.pdf) keeps the address stable.
+        # The deploy compiles this PDF from the CV source (the “CV” entry);
+        # an uploaded file would be overwritten.
+        readonly: true
+        hint: Compiled from the LaTeX source in “CV” on every deploy; edit it there.
       - name: thesis
         label: PhD thesis (PDF)
         widget: file
@@ -229,3 +230,23 @@ singletons:
           - name: text
             label: Text
             widget: richtext
+
+  - name: cv
+    label: CV
+    icon: description
+    file: cv/resume_elias_ramzi.tex
+    format: raw
+    editor:
+      preview: false
+    fields:
+      - name: body
+        label: LaTeX source
+        widget: code
+        default_language: latex
+        allow_language_selection: false
+        output_code_only: true
+        hint: >-
+          moderncv source. Every Save recompiles the PDF on /cv/, live 2–3
+          minutes later. If LaTeX fails or the CV no longer fits on two pages,
+          the site is not updated: see the failed run in the repository’s
+          Actions tab.
