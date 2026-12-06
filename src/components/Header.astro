@@ -1,4 +1,6 @@
 ---
+import Logo from './Logo.astro';
+
 interface Props {
   name: string;
 }
@@ -10,16 +12,12 @@ const nav = [
   { href: '/cv/', label: 'CV' },
 ];
 const path = Astro.url.pathname.replace(/\/?$/, '/');
-const initials = name
-  .split(/\s+/)
-  .map((w) => w[0])
-  .join('');
 ---
 
 <header class="site-header">
   <div class="site-header-inner">
     <a class="brand" href="/">
-      <span aria-hidden="true">{initials}</span>
+      <Logo />
       <span class="visually-hidden">{name}, home</span>
     </a>
     <nav class="site-nav" aria-label="Main">
