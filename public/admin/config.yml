@@ -66,7 +66,8 @@ collections:
     label_singular: publication
     description: >-
       One entry per paper. Selected publications (★) also appear on the home
-      page; use the filter menu to list only the selected or the other ones.
+      page; the others are marked ☆. Open a paper and click its star to
+      change it. The filter menu lists only the selected or the other ones.
     icon: article
     folder: src/content/publications
     format: yaml
@@ -77,8 +78,8 @@ collections:
       # The slug is the anchor on /publications/#slug: pick a short one
       # (e.g. “vatix”) when creating; it is fixed afterwards.
       editable: [create]
-    # ★ marks the selected publications in the list
-    summary: "{{selected | ternary('★ ', '')}}{{title}} · {{venue}}"
+    # ★ marks the selected publications in the list, ☆ the others
+    summary: "{{selected | ternary('★', '☆')}} {{title}} · {{venue}}"
     sortable_fields:
       fields: [date, title, venue]
       default:
@@ -110,13 +111,12 @@ collections:
         format: YYYY-MM-DD
         hint: Publication date. Sets the order and the year heading on /publications.
       - name: selected
-        label: Category
-        widget: select
-        options:
-          - { label: 'Selected publication (shown on the home page)', value: true }
-          - { label: 'Other publication (publications page only)', value: false }
+        label: Selected publication
+        # Custom field type registered in star-field.js: a star to click.
+        widget: star
+        button_label: Show on the home page
         default: false
-        hint: Every publication is listed on /publications; selected ones also appear on the home page.
+        hint: Filled star = selected. Every publication is listed on /publications; selected ones also appear on the home page.
       - { name: paper, label: Paper link, widget: string, required: false, hint: 'e.g. https://arxiv.org/abs/…' }
       - { name: code, label: Code link, widget: string, required: false }
       - { name: project, label: Project page link, widget: string, required: false }
