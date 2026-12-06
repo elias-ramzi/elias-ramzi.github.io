@@ -11,6 +11,10 @@ const OUT_DIR = 'cv/build';
 const NAME = 'resume_elias_ramzi';
 const TARGET = `public/files/pdf/${NAME}.pdf`;
 const MAX_PAGES = 2;
+// Files the CV must load. moderncv's banking style uses TeX Gyre Pagella only
+// if tgpagella.sty is installed and silently falls back to Computer Modern
+// otherwise, which changes the line breaks.
+const REQUIRED = ['tgpagella.sty'];
 
 mkdirSync(OUT_DIR, { recursive: true });
 const run = spawnSync(
@@ -33,6 +37,13 @@ if (run.error || run.status !== 0) {
   } else {
     console.error((run.stdout + run.stderr).slice(-3000));
   }
+  process.exit(1);
+}
+
+const fls = existsSync(`${OUT_DIR}/${NAME}.fls`) ? readFileSync(`${OUT_DIR}/${NAME}.fls`, 'utf8') : '';
+const missing = REQUIRED.filter((f) => !fls.includes(`/${f}`));
+if (missing.length) {
+  console.error(`The CV did not load ${missing.join(', ')}: install it (TeX Gyre fonts), or the layout changes.`);
   process.exit(1);
 }
 
