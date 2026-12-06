@@ -14,6 +14,7 @@ npm run dev       # http://localhost:4321
 npm run build     # -> dist/
 npm run preview   # serve dist/; the only way to see the CSP in action
 npm run check     # astro check: types + content schemas (CI runs it too)
+npm run cv        # compile the CV PDF (needs TeX Live; CI runs it too)
 ```
 
 There is no test suite. Verification = `check` and `build` pass, and the pages render correctly (`preview` for anything touching scripts or the CSP).
@@ -53,4 +54,4 @@ The site follows [Modern Web Guidance](https://github.com/GoogleChrome/modern-we
 
 ## Context files
 
-- `.claude/context/resume_elias_ramzi.tex` — LaTeX source of the CV. Reference material only: not part of the site build (Astro only reads `src/` and `public/`). The published PDF is `public/files/pdf/resume_elias_ramzi.pdf`, linked from `/cv/`. It is compiled through the web-latex-mcp MCP server (project id `resume`). On server 0.5.0+ it is a local project compiled in place; on older servers it builds from a clone of the *committed* state (commit, then `project_sync`). See `local-dev.md`.
+- `cv/resume_elias_ramzi.tex` — LaTeX source of the CV (moderncv), also editable as raw text from /admin ("CV"). The PDF, `public/files/pdf/resume_elias_ramzi.pdf`, is gitignored: `npm run cv` (`scripts/build-cv.mjs`) compiles it, and the deploy workflow runs that before the Astro build, failing if LaTeX fails or the CV exceeds two pages. For editing with previews, the web-latex-mcp MCP server (project id `resume`) compiles it in place on 0.5.0+. See `local-dev.md`.

@@ -17,6 +17,7 @@ Node.js 22.23 or later.
 | `npm run build` | Build the site into `dist/` |
 | `npm run preview` | Serve the built site |
 | `npm run check` | Check types and content |
+| `npm run cv` | Compile the CV PDF (needs TeX Live with moderncv) |
 
 ## Content
 
@@ -28,7 +29,8 @@ src/content/
 └── publications/
     ├── <id>.yaml           one file per paper (anchor /publications/#<id>)
     └── images/             paper figures
-public/files/pdf/           CV and PhD thesis
+cv/resume_elias_ramzi.tex   CV source (LaTeX), compiled to public/files/pdf/
+public/files/pdf/           PhD thesis (the CV PDF is built, not committed)
 ```
 
 Text fields (bio, news, abstracts) accept Markdown: `**bold**`, `_italic_`,
@@ -42,6 +44,11 @@ news items the home page lists; the rest are under “Older news”.
 <https://elias-ramzi.github.io/admin/> runs [Sveltia CMS](https://sveltiacms.app).
 Every **Save** is a commit on `main`, and the site is republished about a
 minute later. Pull before working locally.
+
+**CV** opens the LaTeX source of the CV in a code editor. Saving it recompiles
+the PDF (2–3 minutes). If LaTeX fails or the CV runs past two pages, the
+deploy stops and the site keeps the previous version: the error is in the
+failed run under the repository's **Actions** tab.
 
 Sign-in uses a GitHub **fine-grained personal access token**:
 
