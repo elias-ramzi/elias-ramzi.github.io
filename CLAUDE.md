@@ -23,8 +23,8 @@ There is no test suite. Verification = `check` and `build` pass, and the pages r
 All content is in `src/content/`, validated by the schemas in `src/content.config.ts`:
 
 - `profile.yaml` — name, role, home-page `headline`, bio (Markdown), sidebar links (icon picked from the URL's host), photo, CV/thesis PDF paths.
-- `news.yaml` — `items:` list, newest first; optional `date`, Markdown `text`. The first five show on the home page.
-- `publications/<id>.yaml` — one paper per file. `<id>` is the anchor `/publications/#<id>`; don't rename existing ones (old URLs redirect to them, see `redirects` in `astro.config.mjs`). `selected: true` puts a paper on the home page. Authors are a plain comma-separated string; the owner's name is bolded automatically.
+- `news.yaml` — `shown:` (how many items the home page shows, default 5; the rest fold under "Older news") and an `items:` list, newest first; optional `date`, Markdown `text`. `shown` is read by `getNewsShown()` in `src/lib/content.ts`, not by the collection schema.
+- `publications/<id>.yaml` — one paper per file. `<id>` is the anchor `/publications/#<id>`; don't rename existing ones (old URLs redirect to them, see `redirects` in `astro.config.mjs`). `selected: true` puts a paper on the home page (shown in /admin as a "Selected / Other" choice). Authors are a plain comma-separated string; the owner's name is bolded automatically.
 - Images: `src/content/images/` (profile) and `src/content/publications/images/` (figures). Image fields store a path, but only the file name is used (`findImage` in `src/lib/content.ts`), so any form the CMS writes works. Astro optimizes them at build.
 - PDFs: `public/files/pdf/` (served at `/files/pdf/…`).
 
