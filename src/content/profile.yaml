@@ -1,12 +1,10 @@
 name: Elias Ramzi
 role: AI Research Scientist
-headline: AI Research Scientist (End-to-End Driving, World Models, VLMs)
+headline: AI Research Scientist (End-to-End Driving, RL, World Models, VLMs)
 affiliation: valeo.ai
 affiliation_url: https://valeoai.github.io/
 location: Paris, France
-description: >-
-  Elias Ramzi is an AI research scientist at valeo.ai, working on end-to-end
-  autonomous driving, world models and vision-language models.
+description: Elias Ramzi is an AI research scientist at valeo.ai, working on end-to-end autonomous driving, reinforcement learning, world models and vision-language models.
 photo: images/profile.jpg
 photo_alt: Portrait of Elias Ramzi
 bio: |-
@@ -15,12 +13,12 @@ bio: |-
   Before joining valeo.ai, I earned a PhD in computer vision at Cnam, supervised by Nicolas Thome (Sorbonne Université), Nicolas Audebert (IGN) and Clément Rambour (Cnam), with Xavier Bitot (Coexya) as industrial advisor. My thesis, awarded the AFRIF Prix de Thèse, focused on ranking-loss optimization and hierarchical learning for image retrieval (ROADMAP, HAPPIER, SupRank).
 email: elias.ramzi@gmail.com
 links:
+  - label: LinkedIn
+    url: https://www.linkedin.com/in/elias-ramzi-220394132/
   - label: Google Scholar
     url: https://scholar.google.com/citations?user=mbfTD_UAAAAJ
   - label: GitHub
     url: https://github.com/elias-ramzi
-  - label: LinkedIn
-    url: https://www.linkedin.com/in/elias-ramzi-220394132/
   - label: ORCID
     url: https://orcid.org/0000-0002-0131-2458
 cv: /files/pdf/resume_elias_ramzi.pdf
