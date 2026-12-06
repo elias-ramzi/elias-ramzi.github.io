@@ -58,7 +58,8 @@
     --text-sm: 0.875rem;
     --text-base: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
     --text-lg: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
-    --text-xl: clamp(2.25rem, 1.6rem + 2.8vw, 3.5rem);
+    --text-xl: clamp(1.875rem, 1.5rem + 1.5vw, 2.625rem);
+    --text-section: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
 
     /* Space and measure */
     --space-xs: 0.375rem;
@@ -66,7 +67,9 @@
     --space-m: 1.25rem;
     --space-l: 2rem;
     --space-xl: clamp(3rem, 2rem + 4vw, 5rem);
-    --measure: 42rem;
+    --measure: 46rem;
+    --page-width: 76rem;
+    --sidebar-width: 15rem;
     --gutter: clamp(1.25rem, 4vw, 2.5rem);
     --radius: 0.375rem;
   }
@@ -163,27 +166,51 @@
 /* ── Layout ──────────────────────────────────────────────────────────────── */
 
 @layer layout {
-  .site-header,
-  main,
-  .site-footer {
-    inline-size: min(100% - 2 * var(--gutter), var(--measure));
-    margin-inline: auto;
-  }
-
+  /* Header bar, full width, its content aligned with the page below. */
   .site-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-xs) var(--space-m);
-    padding-block: var(--space-l) 0;
-    font-family: var(--font-ui);
-    font-size: var(--text-sm);
+    border-block-end: 1px solid var(--rule);
     view-transition-name: site-header;
   }
 
+  .site-header-inner,
+  .page,
+  .site-footer {
+    inline-size: min(100% - 2 * var(--gutter), var(--page-width));
+    margin-inline: auto;
+  }
+
+  .site-header-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-l);
+    padding-block: var(--space-m);
+  }
+
+  /* Sidebar above the content on narrow screens, beside it on wide ones. */
+  .page {
+    display: grid;
+    gap: var(--space-l);
+    padding-block: var(--space-l) var(--space-xl);
+
+    @media (width >= 60rem) {
+      grid-template-columns: var(--sidebar-width) minmax(0, var(--measure));
+      column-gap: clamp(2.5rem, 6vw, 6rem);
+      padding-block-start: var(--space-xl);
+    }
+  }
+
+  .sidebar {
+    @media (width >= 60rem) {
+      position: sticky;
+      inset-block-start: var(--space-l);
+      align-self: start;
+    }
+  }
+
   main {
-    padding-block: var(--space-xl);
+    min-inline-size: 0;
   }
 
   .site-footer {
@@ -198,7 +225,7 @@
     }
   }
 
-  section + section {
+  main section + section {
     margin-block-start: var(--space-xl);
   }
 }
@@ -229,16 +256,21 @@
 
   /* Header */
   .brand {
-    color: var(--ink);
+    display: inline-block;
+    padding-block: var(--space-xs);
+    color: var(--accent);
+    font-size: 1.625rem;
     font-weight: 600;
-    letter-spacing: 0.01em;
+    font-style: italic;
+    line-height: 1;
+    letter-spacing: -0.04em;
     text-decoration: none;
   }
 
   .site-nav ul {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-m);
+    gap: var(--space-xs) clamp(var(--space-m), 3vw, var(--space-l));
     margin: 0;
     padding: 0;
     list-style: none;
@@ -247,19 +279,24 @@
   .site-nav a {
     display: inline-block;
     padding-block: var(--space-xs);
-    color: var(--muted);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     text-decoration: none;
 
-    &:hover,
-    &[aria-current='page'] {
-      color: var(--ink);
+    &:hover {
+      color: var(--accent);
     }
 
+    /* Current page: accent colour, and an underline so colour is not the only cue. */
     &[aria-current='page'] {
+      color: var(--accent);
       text-decoration: underline;
-      text-decoration-color: var(--rule);
       text-decoration-thickness: 2px;
-      text-underline-offset: 0.5em;
+      text-underline-offset: 0.45em;
     }
   }
 
@@ -270,85 +307,129 @@
     margin-block-end: var(--space-l);
   }
 
-  /* Section heading: small caps-like label with a rule. */
+  /* Section heading with a rule underneath. */
   .section-title {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--space-m);
+    gap: var(--space-xs) var(--space-m);
     padding-block-end: var(--space-xs);
     margin-block-end: var(--space-m);
     border-block-end: 1px solid var(--rule);
-    font-family: var(--font-ui);
-    font-size: var(--text-sm);
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: var(--text-section);
     color: var(--muted);
 
     a {
-      font-weight: 400;
-      letter-spacing: normal;
-      text-transform: none;
+      font-family: var(--font-ui);
+      font-size: var(--text-sm);
     }
   }
 
-  /* Intro on the home page */
-  .intro {
-    container-type: inline-size;
+  /* Sidebar: stacked in its column, compact (photo beside name) when it
+     spans the page width on smaller screens. */
+  .sidebar {
+    container: sidebar / inline-size;
+    font-family: var(--font-ui);
+    font-size: 0.9375rem;
   }
 
-  .intro-head {
+  .sidebar-card {
     display: grid;
-    grid-template-columns: 1fr;
     gap: var(--space-m);
     align-items: center;
-    margin-block-end: var(--space-l);
 
-    @container (inline-size > 30rem) {
+    @container sidebar (inline-size > 20rem) {
       grid-template-columns: auto 1fr;
-      gap: var(--space-l);
     }
   }
 
   .portrait {
-    inline-size: 7.5rem;
+    inline-size: 9rem;
     aspect-ratio: 1;
     object-fit: cover;
     object-position: 50% 30%;
     border-radius: 50%;
+    border: 4px solid var(--paper);
+    outline: 1px solid var(--rule);
     background: var(--rule);
+
+    @container sidebar (inline-size > 20rem) {
+      inline-size: 5.5rem;
+    }
   }
 
-  .intro h1 {
-    font-size: var(--text-xl);
-    letter-spacing: -0.015em;
+  .sidebar-id p {
+    margin: 0;
   }
 
-  .role {
-    margin: var(--space-xs) 0 0;
+  .sidebar-name {
+    font-family: var(--font-text);
     font-size: var(--text-lg);
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  .sidebar-role {
     color: var(--muted);
+  }
+
+  .sidebar-email {
+    display: inline-block;
+    margin-block-start: var(--space-xs);
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 0.8125rem;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  .sidebar-links {
+    margin: var(--space-l) 0 0;
+    padding: 0;
+    list-style: none;
+
+    @container sidebar (inline-size > 20rem) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-m);
+      margin-block-start: var(--space-m);
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 0.6em;
+      padding-block: var(--space-xs);
+      color: var(--muted);
+    }
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6em;
+      color: var(--ink);
+      text-decoration: none;
+
+      &:hover {
+        color: var(--accent);
+        text-decoration: underline;
+      }
+    }
+
+    .icon {
+      flex: none;
+      inline-size: 1.15em;
+      block-size: 1.15em;
+      color: var(--muted);
+    }
+
+    a:hover .icon {
+      color: inherit;
+    }
   }
 
   .bio p {
     margin-block-end: var(--space-m);
-  }
-
-  .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-xs) var(--space-m);
-    margin: var(--space-l) 0 0;
-    padding: 0;
-    list-style: none;
-    font-family: var(--font-ui);
-    font-size: var(--text-sm);
-
-    a {
-      display: inline-block;
-      padding-block: var(--space-xs);
-    }
   }
 
   /* News */
@@ -546,6 +627,19 @@
   .muted {
     color: var(--muted);
   }
+
+  .nowrap {
+    white-space: nowrap;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 /* ── Page transitions (progressive enhancement) ──────────────────────────── */
@@ -565,6 +659,7 @@
 
 @media print {
   .site-nav,
+  .sidebar-links,
   .skip-link,
   .pdf-frame {
     display: none;

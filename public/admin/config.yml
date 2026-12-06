@@ -146,6 +146,11 @@ singletons:
     fields:
       - { name: name, label: Name, widget: string }
       - { name: role, label: Role, widget: string, hint: 'e.g. AI Research Scientist' }
+      - name: headline
+        label: Home page title
+        widget: string
+        required: false
+        hint: 'Big title of the home page, e.g. “AI Research Scientist (End-to-End Driving, World Models, VLMs)”. Empty: the role.'
       - { name: affiliation, label: Affiliation, widget: string, required: false }
       - { name: affiliation_url, label: Affiliation link, widget: string, required: false }
       - { name: location, label: Location, widget: string, required: false }
@@ -159,13 +164,16 @@ singletons:
         label: Bio
         widget: richtext
         hint: Leave an empty line between paragraphs.
-      - { name: email, label: Email, widget: string, required: false }
+      - { name: email, label: Email, widget: string, required: false, hint: Shown in the sidebar. }
       - name: links
         label: Profile links
         label_singular: link
         widget: list
         required: false
         summary: '{{fields.label}}'
+        hint: >-
+          Shown in the sidebar, in this order. GitHub, Google Scholar, LinkedIn,
+          ORCID and ResearchGate links get their own icon; others a link icon.
         fields:
           - { name: label, label: Label, widget: string, hint: 'e.g. Google Scholar' }
           - { name: url, label: URL, widget: string }

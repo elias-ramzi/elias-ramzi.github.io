@@ -64,6 +64,8 @@ const profile = defineCollection({
   schema: z.object({
     name: z.string().trim().min(1),
     role: z.string().trim().min(1),
+    /** Home page title; the role when empty. */
+    headline: text,
     affiliation: text,
     affiliation_url: link,
     location: text,

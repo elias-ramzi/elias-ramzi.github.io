@@ -1,0 +1,59 @@
+---
+/**
+ * Small inline SVG icons, inheriting the text colour (currentColor) and
+ * hidden from assistive technology: the text next to them carries the meaning.
+ *
+ * Brand marks come from Simple Icons (CC0), the others from Lucide (ISC).
+ * LinkedIn is drawn here: neither set includes it.
+ */
+import { siGithub, siGooglescholar, siOrcid, siResearchgate } from 'simple-icons';
+import { Link, Mail, MapPin, FileText } from 'lucide-static';
+
+export type IconName = 'github' | 'scholar' | 'orcid' | 'researchgate' | 'linkedin' | 'pin' | 'mail' | 'link' | 'file';
+
+interface Props {
+  name: IconName;
+}
+
+const brand = (path: string) => ({ kind: 'fill' as const, body: `<path d="${path}"/>` });
+/** Inner markup of a Lucide SVG string. */
+const lucide = (svg: string) => ({ kind: 'stroke' as const, body: svg.replace(/^[\s\S]*?<svg[^>]*>|<\/svg>\s*$/g, '').trim() });
+
+const icons: Record<IconName, { kind: 'fill' | 'stroke'; body: string }> = {
+  github: brand(siGithub.path),
+  scholar: brand(siGooglescholar.path),
+  orcid: brand(siOrcid.path),
+  researchgate: brand(siResearchgate.path),
+  linkedin: {
+    kind: 'fill',
+    body:
+      '<path fill-rule="evenodd" d="M4.5 2h15A2.5 2.5 0 0 1 22 4.5v15a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 19.5v-15A2.5 2.5 0 0 1 4.5 2ZM7.6 5.6a1.45 1.45 0 1 0 0 2.9 1.45 1.45 0 0 0 0-2.9ZM6.35 10v8h2.5v-8Zm4.2 0v8h2.5v-4.2c0-1.1.3-2 1.6-2 1.25 0 1.4 1 1.4 2.1V18h2.5v-4.6c0-2.3-.5-3.6-3-3.6-1.2 0-2 .6-2.5 1.3V10Z"/>',
+  },
+  pin: lucide(MapPin),
+  mail: lucide(Mail),
+  link: lucide(Link),
+  file: lucide(FileText),
+};
+
+const { name } = Astro.props;
+const icon = icons[name];
+---
+
+{
+  icon.kind === 'fill' ? (
+    <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false" set:html={icon.body} />
+  ) : (
+    <svg
+      class="icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      set:html={icon.body}
+    />
+  )
+}
