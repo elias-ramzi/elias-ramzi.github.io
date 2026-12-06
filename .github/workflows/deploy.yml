@@ -31,12 +31,14 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - name: Install LaTeX
-        # moderncv is in latex-extra, fontawesome5 in fonts-extra.
+        # moderncv is in latex-extra, fontawesome5 in fonts-extra, and the
+        # Pagella font of moderncv's banking style in tex-gyre (only a
+        # "recommended" package, so it must be named).
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends latexmk \
             texlive-latex-recommended texlive-latex-extra \
-            texlive-fonts-recommended texlive-fonts-extra
+            texlive-fonts-recommended texlive-fonts-extra tex-gyre
       - name: Compile the CV
         run: npm run cv
       - run: npm ci
