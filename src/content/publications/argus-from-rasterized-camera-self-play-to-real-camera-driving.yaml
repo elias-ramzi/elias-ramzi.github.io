@@ -1,5 +1,5 @@
 title: 'Argus: From Rasterized-Camera Self-Play to Real-Camera Driving'
-authors: Yuan Yin, Elias Ramzi, Tuan-Hung Vu, Marc Lafon, Yihong Xu, Éloi Zablocki, Alexandre Boulch, Andrei Bursuc, Matthieu Cord
+authors: Yuan Yin*, Elias Ramzi*, Tuan-Hung Vu, Marc Lafon, Yihong Xu, Éloi Zablocki, Alexandre Boulch, Andrei Bursuc, Matthieu Cord
 date: 2026-11-27
 selected: true
 paper: https://arxiv.org/abs/2611.37876

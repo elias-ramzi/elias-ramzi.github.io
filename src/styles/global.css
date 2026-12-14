@@ -532,6 +532,16 @@
     }
   }
 
+  /* The equal-contribution mark: kept from opening up the line it sits on. */
+  .pub-authors sup,
+  .pub-note sup {
+    line-height: 0;
+  }
+
+  .pub-note {
+    font-size: var(--text-sm);
+  }
+
   /* Venue, links and the Abstract toggle on one line of inline boxes, not a
      flex row: an open abstract then starts on the next line at full width
      while its summary stays where it was, under the pointer, to close it. */

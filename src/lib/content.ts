@@ -73,10 +73,15 @@ export const plain = (text: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-/** Author list as HTML, with the site owner's name emphasised. */
+/** Author list as HTML, with the site owner's name emphasised and each `*` (equal contribution) as a superscript. */
 export function authorsHtml(authors: string, owner: string) {
-  return escape(authors).replaceAll(escape(owner), `<strong>${escape(owner)}</strong>`);
+  return escape(authors)
+    .replaceAll(escape(owner), `<strong>${escape(owner)}</strong>`)
+    .replaceAll('*', '<sup>*</sup>');
 }
+
+/** Whether a paper marks authors with `*` for equal contribution (the lists showing it then explain the mark). */
+export const hasEqualContribution = (pub: { authors: string }) => pub.authors.includes('*');
 
 /* ── Dates ─────────────────────────────────────────────────────────────── */
 

@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PublicationItem from '../components/PublicationItem.astro';
-import { getNews, getNewsShown, getProfile, getPublications, isoDate, markdown, markdownInline, monthYear } from '../lib/content';
+import { getNews, getNewsShown, getProfile, getPublications, hasEqualContribution, isoDate, markdown, markdownInline, monthYear } from '../lib/content';
 
 const profile = await getProfile();
 const news = await getNews();
@@ -82,6 +82,11 @@ const person = {
             <PublicationItem pub={pub} owner={profile.name} />
           ))}
         </ul>
+        {selected.some(hasEqualContribution) && (
+          <p class="pub-note muted">
+            <sup>*</sup> Equal contribution.
+          </p>
+        )}
       </section>
     )
   }

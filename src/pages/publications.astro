@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PublicationItem from '../components/PublicationItem.astro';
-import { getProfile, getPublications } from '../lib/content';
+import { getProfile, getPublications, hasEqualContribution } from '../lib/content';
 
 const profile = await getProfile();
 const pubs = await getPublications();
@@ -16,6 +16,13 @@ const scholar = profile.links.find((l) => /scholar\.google/.test(l.url));
     scholar && (
       <p class="muted">
         Also on <a href={scholar.url}>Google Scholar</a>.
+      </p>
+    )
+  }
+  {
+    pubs.some(hasEqualContribution) && (
+      <p class="pub-note muted">
+        <sup>*</sup> Equal contribution.
       </p>
     )
   }

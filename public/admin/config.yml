@@ -98,7 +98,7 @@ collections:
       - name: authors
         label: Authors
         widget: string
-        hint: Comma-separated, e.g. “Yuan Yin, Elias Ramzi, Marc Lafon”. Your name is emphasised automatically.
+        hint: Comma-separated, e.g. “Yuan Yin, Elias Ramzi, Marc Lafon”. Your name is emphasised automatically. Add * after a name for equal contribution (“Yuan Yin*, Elias Ramzi*”).
       - name: venue
         label: Venue
         widget: string

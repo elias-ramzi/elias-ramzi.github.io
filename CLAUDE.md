@@ -26,7 +26,7 @@ All content is in `src/content/`, validated by the schemas in `src/content.confi
 
 - `profile.yaml` — name, role, home-page `headline`, bio (Markdown), sidebar links (icon picked from the URL's host), photo, CV/thesis PDF paths.
 - `news.yaml` — `shown:` (how many items the home page shows, default 5; the rest fold under "Older news") and an `items:` list, newest first; optional `date`, Markdown `text`. `shown` is read by `getNewsShown()` in `src/lib/content.ts`, not by the collection schema.
-- `publications/<id>.yaml` — one paper per file. `<id>` is the anchor `/publications/#<id>`; don't rename existing ones (old URLs redirect to them, see `redirects` in `astro.config.mjs`). `selected: true` puts a paper on the home page (a star to click in /admin: the custom `star` field type in `public/admin/star-field.js`). Authors are a plain comma-separated string; the owner's name is bolded automatically.
+- `publications/<id>.yaml` — one paper per file. `<id>` is the anchor `/publications/#<id>`; don't rename existing ones (old URLs redirect to them, see `redirects` in `astro.config.mjs`). `selected: true` puts a paper on the home page (a star to click in /admin: the custom `star` field type in `public/admin/star-field.js`). Authors are a plain comma-separated string; the owner's name is bolded automatically, and a `*` after a name (equal contribution) becomes a superscript, with an "* Equal contribution." note on the lists that show one.
 - Images: `src/content/images/` (profile) and `src/content/publications/images/` (figures). Image fields store a path, but only the file name is used (`findImage` in `src/lib/content.ts`), so any form the CMS writes works. Astro optimizes them at build.
 - PDFs: `public/files/pdf/` (served at `/files/pdf/…`).
 
@@ -55,4 +55,4 @@ The site follows [Modern Web Guidance](https://github.com/GoogleChrome/modern-we
 
 ## Context files
 
-- `cv/resume_elias_ramzi.tex` — LaTeX source of the CV (moderncv), also editable as raw text from /admin ("CV"). The PDF, `public/files/pdf/resume_elias_ramzi.pdf`, is gitignored: `npm run cv` (`scripts/build-cv.mjs`) compiles it, and the deploy workflow runs that before the Astro build, failing if LaTeX fails or the CV exceeds two pages. For editing with previews, the web-latex-mcp MCP server (project id `resume`) compiles it in place on 0.5.0+. See `local-dev.md`.
+- `cv/resume_elias_ramzi.tex` — LaTeX source of the CV (moderncv), also editable as raw text from /admin ("CV"). The PDF, `public/files/pdf/resume_elias_ramzi.pdf`, is gitignored: `npm run cv` (`scripts/build-cv.mjs`) compiles it, and the deploy workflow runs that before the Astro build, failing if LaTeX fails or the CV exceeds two pages. For editing with previews, the web-latex-mcp MCP server (project id `resume`) compiles it in place on 0.5.0+. It compiles against moderncv 2.3.1, vendored in `cv/moderncv/` (see `cv/latexmkrc`). See `local-dev.md`.
