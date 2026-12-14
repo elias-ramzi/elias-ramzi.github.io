@@ -7,7 +7,7 @@ about:
 
 |  | macOS (`/Users/elias/...`) | Linux (`/home/eramzi/...`) |
 | --- | --- | --- |
-| Node | 26 (CI uses 24, from `.nvmrc`) | not noted yet |
+| Node | 26 (CI uses 24, from `.nvmrc`) | 24 in `~/.local/node-24/bin` (`/opt/node` is 22.23.2, too old for Astro) |
 | TeX | TeX Live 2023, moderncv 2.3.1 | TeX Live 2019 |
 | web-latex-mcp | 0.7.1, `resume` is a local project | 0.4.0 when last noted |
 
@@ -22,6 +22,12 @@ npm run build     # dist/, what GitHub Pages serves
 npm run preview   # serves dist/ (use it to check the CSP: dev mode skips it)
 npm run check     # type and content-schema check, also run in CI
 ```
+
+**In a git worktree under `.claude/worktrees/`** (Claude Code sessions), `check`
+and `build` fail with *Tsconfig not found astro/tsconfigs/strict*: the main
+checkout's `tsconfig.json`, a parent directory without `node_modules`, gets
+resolved too. Build from a copy outside the repo tree instead (or install
+`node_modules` in the main checkout).
 
 `.claude/launch.json` has both servers (`site` = dev on 4321, `site-built` =
 preview on 4322) for the desktop app's browser pane.
