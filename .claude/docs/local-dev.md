@@ -117,11 +117,10 @@ the name. It is tuned for moderncv 2.3.1's banking title; the old `-23mm`
 
 ### Keeping the CV to two pages
 
-It fits on two pages with ~3 spare lines. Test layout changes on a scratch copy
+It fits on two pages with no spare line (December 2026). Test layout changes on a scratch copy
 compiled directly with `latexmk` before touching the real file. Levers already
 applied: no `\medbreak` between `\item`s, hyperlinked publication titles
 instead of printed URLs, `\smallskip` between publication entries, the Sancare
-and Balto internships commented out, a one-line engineering-diploma summary.
-Levers still available, in order: drop the ITEM (TMLR'24) and HEAT (ICML'23)
-entries (pre-approved by the author, buys ~5 lines), then `geometry`
-`scale=0.84` -> `0.85` (tested: holds the layout).
+and Balto internships commented out, a one-line engineering-diploma summary, `geometry`
+`scale=0.85` (was 0.84). Lever still available: drop the ITEM (TMLR'24) and
+HEAT (ICML'23) entries (pre-approved by the author, buys ~5 lines).
