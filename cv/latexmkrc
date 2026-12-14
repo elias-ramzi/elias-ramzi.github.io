@@ -1,0 +1,12 @@
+# Compile the CV against the vendored moderncv 2.3.1 (cv/moderncv/), not the
+# installed one: see cv/moderncv/README.md. Read by latexmk when it runs in cv/
+# (web-latex-mcp), and passed with -r by scripts/build-cv.mjs, which runs it
+# from the repository root. (__FILE__ does not name this file when latexmk
+# reads it, so the directory is found from where latexmk runs.)
+use File::Spec;
+for my $dir ('moderncv', 'cv/moderncv') {
+  if (-e "$dir/moderncv.cls") {
+    ensure_path('TEXINPUTS', File::Spec->rel2abs($dir) . '//');
+    last;
+  }
+}

@@ -19,7 +19,8 @@ const REQUIRED = ['tgpagella.sty'];
 mkdirSync(OUT_DIR, { recursive: true });
 const run = spawnSync(
   'latexmk',
-  ['-pdf', '-interaction=nonstopmode', '-halt-on-error', '-file-line-error', `-outdir=${OUT_DIR}`, SOURCE],
+  // cv/latexmkrc puts the vendored moderncv 2.3.1 (cv/moderncv/) first in TEXINPUTS.
+  ['-r', 'cv/latexmkrc', '-pdf', '-interaction=nonstopmode', '-halt-on-error', '-file-line-error', `-outdir=${OUT_DIR}`, SOURCE],
   { encoding: 'utf8' },
 );
 
@@ -44,6 +45,10 @@ const fls = existsSync(`${OUT_DIR}/${NAME}.fls`) ? readFileSync(`${OUT_DIR}/${NA
 const missing = REQUIRED.filter((f) => !fls.includes(`/${f}`));
 if (missing.length) {
   console.error(`The CV did not load ${missing.join(', ')}: install it (TeX Gyre fonts), or the layout changes.`);
+  process.exit(1);
+}
+if (!/^INPUT .*\/cv\/moderncv\/moderncv\.cls$/m.test(fls)) {
+  console.error('The CV did not load the vendored cv/moderncv/moderncv.cls (2.3.1); check cv/latexmkrc.');
   process.exit(1);
 }
 

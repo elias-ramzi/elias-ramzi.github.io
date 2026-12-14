@@ -8,7 +8,7 @@ about:
 |  | macOS (`/Users/elias/...`) | Linux (`/home/eramzi/...`) |
 | --- | --- | --- |
 | Node | 26 (CI uses 24, from `.nvmrc`) | 24 in `~/.local/node-24/bin` (`/opt/node` is 22.23.2, too old for Astro) |
-| TeX | TeX Live 2023, moderncv 2.3.1 | TeX Live 2019 |
+| TeX | TeX Live 2023, moderncv 2.3.1 | TeX Live 2026 in `~/texlive/2026` (moderncv 2.6.1) |
 | web-latex-mcp | 0.7.1, `resume` is a local project | 0.4.0 when last noted |
 
 ## 1. Serving the website locally
@@ -109,10 +109,16 @@ Awesome*, and v4 takes over the `\fa…` commands, so moderncv's own
 `\faCircle[regular]` bullets print a literal `regular]`. Use Font Awesome 5
 names: `\faEnvelope[regular]`, not v4's `\faEnvelopeO`.
 
-Unverified on the Linux box: its TeX Live 2019 moderncv predates fontawesome5
-and relied on `fontawesome.sty` (v4), installed by hand under `~/texmf` because
-`tlmgr` there points at an unreachable 2019 mirror. If the current source fails
-to compile there, prefer upgrading TeX Live over reintroducing v4.
+### The vendored moderncv 2.3.1
+
+The CV is laid out for moderncv **2.3.1**, which is vendored, unmodified, in
+`cv/moderncv/`. `cv/latexmkrc` puts that directory first in `TEXINPUTS`.
+latexmk reads it when it runs in `cv/` (web-latex-mcp), and
+`scripts/build-cv.mjs` passes it with `-r`, then fails if the `.fls` shows any
+other `moderncv.cls`. The installed moderncv no longer matters: 2.6.1 (TeX Live
+2026, the Linux box) drops the banking style's colour and shifts the layout by
+a few lines. latexmk does not rebuild when only `TEXINPUTS` changes, so after
+touching `cv/latexmkrc` delete `cv/build/` (or `compile` with `clean: true`).
 
 ### Header spacing
 
@@ -123,10 +129,11 @@ the name. It is tuned for moderncv 2.3.1's banking title; the old `-23mm`
 
 ### Keeping the CV to two pages
 
-It fits on two pages with ~1 spare line (December 2026). Test layout changes on a scratch copy
+It fits on two pages with a few spare lines (December 2026, moderncv 2.3.1). Test layout changes on a scratch copy
 compiled directly with `latexmk` before touching the real file. Levers already
 applied: no `\medbreak` between `\item`s, hyperlinked publication titles
 instead of printed URLs, `\smallskip` between publication entries, the Sancare
-and Balto internships commented out, a one-line engineering-diploma summary, `geometry`
-`scale=0.85` (was 0.84), the ITEM (TMLR'24) and HEAT (ICML'23) publication
-entries commented out. No pre-approved lever is left: ask the author what to cut.
+and Balto internships commented out, a one-line engineering-diploma summary, the ITEM (TMLR'24) and HEAT (ICML'23)
+publication entries commented out (restoring both makes 3 pages). Lever still
+available: `geometry` `scale=0.84` -> `0.85` (it narrows the margins visibly).
+Past that, ask the author what to cut.
