@@ -3,6 +3,11 @@ shown: 5
 # Newest first. Dates are optional; the text is Markdown.
 items:
   - text: >-
+      Three papers submitted to CVPR 2027:
+      **Argus**, camera driving from rasterized self-play ([Paper](https://arxiv.org/abs/2611.37876) · [Project page](https://valeoai.github.io/Argus/)),
+      **MCL-VLA**, multiple-choice driving with vision-language-action models ([Paper](https://arxiv.org/abs/2612.17896)),
+      and **VaDoR** (arXiv coming soon).
+  - text: >-
       **Pictura** is accepted at an ECCV 2026 workshop: a GPU-accelerated simulator that renders
       every agent's egocentric view, and the first large-scale driving self-play policy trained
       directly from perspective images.
