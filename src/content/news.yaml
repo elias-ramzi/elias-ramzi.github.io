@@ -3,6 +3,9 @@ shown: 5
 # Newest first. Dates are optional; the text is Markdown.
 items:
   - text: >-
+      I am looking for interns for 2027! Come work with me at valeo.ai (Paris) on efficient
+      self-play RL for end-to-end driving. [Open positions](https://valeoai.github.io/interns/)
+  - text: >-
       Three papers submitted to CVPR 2027:
       **Argus**, camera driving from rasterized self-play ([Paper](https://arxiv.org/abs/2611.37876) · [Project page](https://valeoai.github.io/Argus/)),
       **MCL-VLA**, multiple-choice driving with vision-language-action models ([Paper](https://arxiv.org/abs/2612.17896)),
