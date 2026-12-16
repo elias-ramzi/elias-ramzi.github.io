@@ -138,8 +138,8 @@
 Approaching end-to-end planning using RL, world models, VLAs / VLMs / LLMs.
 \medbreak
 \begin{itemize}
-\item Developed world action models for autonomous driving, VaViM/VaVAM (technical report, CoRL Workshop, initial baseline for AlpaSim), scaling their training up to 1.9B parameters across 192 H100s with $\mu$P and DeepSpeed ZeRO-2.
-\item Built Pictura, a GPU-accelerated multi-agent driving simulator rendering every agent's egocentric view, which unlocks perspective-view self-play at scale for driving policies (ECCV 2026 workshop paper). With Argus, transferred a policy trained in Pictura to real camera images, as in AlpaSim: state of the art at the time of the CVPR 2027 submission.
+\item Developed VaViM/VaVAM, world action models for driving (CoRL Workshop technical report, first AlpaSim baseline), scaling their training to 1.9B parameters on 192 H100s with $\mu$P and DeepSpeed ZeRO-2.
+\item Built Pictura, a GPU-accelerated multi-agent driving simulator that renders every agent's egocentric view, for perspective-view self-play at scale (ECCV 2026 workshop). With Argus, transferred a Pictura-trained policy to real camera images (AlpaSim): state of the art at the CVPR 2027 submission.
 \item Built REINS, bringing frontier agents to CARLA: state of the art on Fail2Drive.
 \item Co-supervising two PhD students: one on LLMs and VLMs (ICLR 2025, ACL Findings 2026), another on world models and RL.
 \end{itemize}
