@@ -3,6 +3,11 @@ shown: 5
 # Newest first. Dates are optional; the text is Markdown.
 items:
   - text: >-
+      **Reins** is online: a harness that lets frontier agents (Claude Code, Codex, Antigravity)
+      drive in CARLA without fine-tuning. With Gemini 4 Neon, it sets a new camera-only state of
+      the art on Bench2Drive and leads on Fail2Drive's long-tail scenarios.
+      [Paper](https://arxiv.org/abs/2612.22840) · [Project page](https://valeoai.github.io/Reins/) · [Code](https://github.com/valeoai/Reins)
+  - text: >-
       I am looking for interns for 2027! Come work with me at valeo.ai (Paris) on efficient
       self-play RL for end-to-end driving. [Open positions](https://valeoai.github.io/interns/)
   - text: >-
